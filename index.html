@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedForge — Lecture-to-Anki & USMLE Quiz Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar for dark mode */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .markdown-body h1 { font-size: 1.5rem; font-weight: 700; color: #f8fafc; margin: 1.25rem 0 0.75rem; border-bottom: 1px solid #334155; padding-bottom: 0.35rem; }
+    .markdown-body h2 { font-size: 1.25rem; font-weight: 600; color: #e2e8f0; margin: 1.15rem 0 0.5rem; }
+    .markdown-body h3 { font-size: 1.05rem; font-weight: 600; color: #a5b4fc; margin: 1rem 0 0.4rem; }
+    .markdown-body p { margin-bottom: 0.75rem; line-height: 1.65; color: #cbd5e1; }
+    .markdown-body ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.75rem; color: #cbd5e1; }
+    .markdown-body li { margin-bottom: 0.35rem; line-height: 1.6; }
+    .markdown-body blockquote {
+      border-left: 4px solid #6366f1;
+      background: rgba(99, 102, 241, 0.1);
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      border-radius: 0 0.5rem 0.5rem 0;
+      color: #e0e7ff;
+    }
+    .markdown-body strong { color: #f8fafc; font-weight: 600; }
+    .markdown-body code { background: #1e293b; padding: 0.15rem 0.4rem; border-radius: 0.25rem; font-family: 'JetBrains Mono', monospace; font-size: 0.875em; color: #93c5fd; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-indigo-500/30">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base font-bold tracking-tight text-white leading-none">MedForge</h1>
+            <p class="text-xs text-slate-400 mt-0.5">Lecture-to-Anki &amp; USMLE Quiz Studio</p>
+          </div>
+        </div>
+
+        <!-- Workspace Tabs -->
+        <nav class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800 overflow-x-auto">
+          <button data-tab="upload" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white shadow-sm">
+            <span>1. Upload &amp; Generate</span>
+          </button>
+          <button data-tab="notes" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
+            <span>2. Study Notes</span>
+          </button>
+          <button data-tab="anki" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
+            <span>3. Anki Deck</span>
+            <span id="anki-badge" class="hidden px-1.5 py-0.2 text-[10px] rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">0</span>
+          </button>
+          <button data-tab="quiz" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
+            <span>4. USMLE Quiz</span>
+            <span id="quiz-badge" class="hidden px-1.5 py-0.2 text-[10px] rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ================= TAB 1: UPLOAD & GENERATE ================= -->
+    <section id="tab-upload" class="tab-panel fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-slate-900/60 border border-slate-800 rounded-2xl p-5">
+        <div>
+          <h2 class="text-lg font-semibold text-white">Ingest Lecture Material</h2>
+          <p class="text-sm text-slate-400 mt-0.5">Drop your `.txt`, `.md`, or `.pdf` lecture slides, or paste notes below to synthesize notes, Anki cards, and board-style vignettes.</p>
+        </div>
+        <button id="btn-load-sample" class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-medium text-indigo-300 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+          </svg>
+          Load Sample Lecture (Antimicrobial Resistance)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Dropzone & Text Input -->
+        <div class="lg:col-span-7 space-y-4">
+          <div id="dropzone" class="relative border-2 border-dashed border-slate-700 hover:border-indigo-500/80 bg-slate-900/40 rounded-2xl p-8 text-center transition cursor-pointer group">
+            <input id="file-input" type="file" accept=".txt,.md,.pdf" class="hidden" />
+            <div class="w-12 h-12 mx-auto rounded-full bg-slate-800 group-hover:bg-indigo-500/20 flex items-center justify-center mb-3 transition">
+              <svg class="w-6 h-6 text-slate-400 group-hover:text-indigo-400 transition" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+              </svg>
+            </div>
+            <p class="text-sm font-medium text-slate-200">Drag &amp; drop a lecture file here, or <span class="text-indigo-400 underline">browse</span></p>
+            <p class="text-xs text-slate-500 mt-1">Supports .txt, .md, and .pdf (PDF text is sent natively to Gemini multimodal or extracted locally)</p>
+            <div id="file-badge" class="hidden mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-xs text-indigo-200">
+              <span id="file-name">lecture.pdf</span>
+              <button id="btn-clear-file" type="button" class="text-indigo-300 hover:text-white ml-1">&times;</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="lecture-text" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Lecture Notes / Raw Content</label>
+              <span id="char-count" class="text-xs text-slate-500">0 chars</span>
+            </div>
+            <textarea id="lecture-text" rows="11" placeholder="Paste lecture notes, learning objectives, or transcribed slides here..." class="w-full rounded-xl bg-slate-900 border border-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 p-4 text-sm text-slate-200 placeholder-slate-500 font-mono leading-relaxed outline-none transition"></textarea>
+          </div>
+        </div>
+
+        <!-- Right Column: Generation Controls -->
+        <div class="lg:col-span-5">
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-5 sticky top-24">
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Studio Settings</h3>
+
+            <div class="space-y-1.5">
+              <label for="study-focus" class="block text-sm font-medium text-slate-200">Study Focus / Organ System</label>
+              <input id="study-focus" type="text" placeholder="e.g., Microbiology, Antimicrobials, Cardiology" value="Microbiology & Antimicrobials" class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 px-3 py-2 text-sm text-white outline-none" />
+            </div>
+
+            <!-- Sliders -->
+            <div class="space-y-4 pt-1">
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span class="text-slate-300 font-medium">Target Anki Cards</span>
+                  <span id="anki-count-val" class="text-indigo-400 font-mono font-semibold">10</span>
+                </div>
+                <input id="anki-count" type="range" min="5" max="30" value="10" class="w-full accent-indigo-500 cursor-pointer" />
+                <div class="flex justify-between text-[11px] text-slate-500 mt-0.5"><span>5</span><span>30</span></div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span class="text-slate-300 font-medium">USMLE-Style Questions</span>
+                  <span id="quiz-count-val" class="text-indigo-400 font-mono font-semibold">5</span>
+                </div>
+                <input id="quiz-count" type="range" min="3" max="15" value="5" class="w-full accent-indigo-500 cursor-pointer" />
+                <div class="flex justify-between text-[11px] text-slate-500 mt-0.5"><span>3</span><span>15</span></div>
+              </div>
+            </div>
+
+            <!-- Question Source Mode -->
+            <div class="space-y-2 pt-1">
+              <label class="block text-sm font-medium text-slate-200">Question Source Mode</label>
+              <div class="grid grid-cols-1 gap-2">
+                <label class="flex items-start gap-3 p-3 rounded-xl border border-indigo-500/50 bg-indigo-500/10 cursor-pointer transition">
+                  <input type="radio" name="source-mode" value="lecture_only" checked class="mt-0.5 accent-indigo-500" />
+                  <div>
+                    <p class="text-sm font-medium text-white">Generate from Lecture (AI Vignettes)</p>
+                    <p class="text-xs text-slate-400">Strictly tests concepts, mechanisms, and facts present in your uploaded notes.</p>
+                  </div>
+                </label>
+                <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-700 bg-slate-950/60 hover:border-slate-600 cursor-pointer transition">
+                  <input type="radio" name="source-mode" value="blend_board" class="mt-0.5 accent-indigo-500" />
+                  <div>
+                    <p class="text-sm font-medium text-white">Blend Lecture + High-Yield Board Style</p>
+                    <p class="text-xs text-slate-400">Supplements your lecture with classic USMLE Step 1/2 clinical associations &amp; pearls.</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Generate CTA -->
+            <button id="btn-generate" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+              <svg id="gen-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+              </svg>
+              <span id="gen-btn-text">Generate Study Suite with Gemini</span>
+            </button>
+
+            <div id="gen-status" class="hidden text-xs text-center text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 rounded-lg py-2 px-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: GROUNDED STUDY NOTES ================= -->
+    <section id="tab-notes" class="tab-panel hidden fade-in space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+        <div>
+          <h2 class="text-lg font-semibold text-white">Grounded Study Notes</h2>
+          <p class="text-xs text-slate-400">Lecture core facts are separated from <span class="text-indigo-300 font-medium">Clinical Pearl / Board Context</span> callouts.</p>
+        </div>
+        <button id="btn-download-md" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          Download .md
+        </button>
+      </div>
+
+      <div id="notes-container" class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 sm:p-8 markdown-body min-h-[320px]">
+        <div class="text-center text-slate-500 py-16">
+          <p class="text-sm">No study notes generated yet. Upload a lecture or click <strong>Load Sample Lecture</strong> in Tab 1.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: ANKI DECK BUILDER ================= -->
+    <section id="tab-anki" class="tab-panel hidden fade-in space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+        <div>
+          <h2 class="text-lg font-semibold text-white">Anki Deck Builder</h2>
+          <p class="text-xs text-slate-400">Edit cards inline, toggle inclusion, or add new Basic / Cloze (<code class="text-indigo-300">{{c1::...}}</code>) cards.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-add-card" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+            + Add Card
+          </button>
+          <button id="btn-export-csv" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white shadow-sm transition">
+            Export Selected (.csv)
+          </button>
+          <button id="btn-push-anki" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-medium text-emerald-300 transition">
+            Push to AnkiConnect
+          </button>
+        </div>
+      </div>
+
+      <!-- AnkiConnect Status Banner -->
+      <div id="anki-status-banner" class="hidden rounded-xl p-3 text-xs border"></div>
+
+      <!-- Interactive Table -->
+      <div class="bg-slate-900/50 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                <th class="py-3 px-3 w-10 text-center">
+                  <input id="anki-select-all" type="checkbox" checked class="accent-indigo-500 rounded cursor-pointer" title="Toggle all" />
+                </th>
+                <th class="py-3 px-3 w-24">Type</th>
+                <th class="py-3 px-3 min-w-[260px]">Front / Cloze Text</th>
+                <th class="py-3 px-3 min-w-[220px]">Back / Extra</th>
+                <th class="py-3 px-3 w-40">Tags</th>
+                <th class="py-3 px-3 w-12 text-center">Del</th>
+              </tr>
+            </thead>
+            <tbody id="anki-tbody" class="divide-y divide-slate-800/80 text-sm">
+              <tr>
+                <td colspan="6" class="text-center text-slate-500 py-14">No flashcards yet. Generate a study suite or click <strong>+ Add Card</strong>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: USMLE-STYLE QUIZ ENGINE ================= -->
+    <section id="tab-quiz" class="tab-panel hidden fade-in space-y-5">
+      <!-- Quiz Controls Header -->
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+        <div class="flex items-center gap-4">
+          <div>
+            <h2 class="text-lg font-semibold text-white">USMLE-Style Quiz Engine</h2>
+            <p class="text-xs text-slate-400">Right-click an option or click <span class="font-mono text-slate-300">×</span> to cross out distractors.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs">
+            <button id="mode-instant" class="px-2.5 py-1 rounded-md font-medium bg-indigo-600 text-white transition">Instant Feedback</button>
+            <button id="mode-exam" class="px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">Exam Mode</button>
+          </div>
+          <div id="quiz-score-pill" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono text-slate-200">
+            Score: <span id="quiz-score">0</span>/<span id="quiz-total">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar & Question Navigator Pills -->
+      <div id="quiz-nav-wrapper" class="hidden space-y-3">
+        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-indigo-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="quiz-pills" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex items-center gap-2">
+            <button id="btn-submit-exam" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-medium text-white transition">Submit Exam</button>
+            <button id="btn-retry-incorrect" class="hidden px-3 py-1.5 rounded-lg bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-xs font-medium text-amber-300 transition">Retry Incorrect</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Question Card -->
+      <div id="quiz-card" class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 sm:p-8 min-h-[340px]">
+        <div class="text-center text-slate-500 py-16">
+          <p class="text-sm">No quiz questions generated yet. Upload a lecture or click <strong>Load Sample Lecture</strong> in Tab 1.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    const state = {
+      activeTab: 'upload',
+      uploadedFile: null, // { name, mimeType, base64Data, text }
+      notesMarkdown: '',
+      ankiCards: [], // { id, include, type, front, back, tags }
+      questions: [], // { id, stem, options: [], correct: 'A'..'E', explanation }
+      quiz: {
+        mode: 'instant', // 'instant' | 'exam'
+        examSubmitted: false,
+        activeIndices: [], // subset of question indices (supports Retry Incorrect)
+        currentPos: 0,
+        answers: {}, // { qIndex: 'A'..'E' }
+        strikethroughs: {}, // { qIndex: Set(['A', ...]) }
+      }
+    };
+
+    // =========================================================================
+    // Utility Helpers
+    // =========================================================================
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => document.querySelectorAll(sel);
+
+    function showToast(msg, type = 'info') {
+      const container = $('#toast-container');
+      const colors = {
+        info: 'bg-slate-800 border-slate-700 text-slate-100',
+        success: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/90 border-rose-500/50 text-rose-200',
+        warn: 'bg-amber-950/90 border-amber-500/50 text-amber-200',
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl border text-xs font-medium shadow-xl fade-in ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3800);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function simpleMarkdownToHtml(md) {
+      if (!md) return '';
+      let html = escapeHtml(md);
+      // Headings
+      html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+      html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+      html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+      // Blockquotes
+      html = html.replace(/^&gt; (.*$)/gim, '<blockquote>$1</blockquote>');
+      // Bold & Italic & Inline Code
+      html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+      html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+      // Lists
+      html = html.replace(/^\- (.*$)/gim, '<li>$1</li>');
+      html = html.replace(/(<li>.*<\/li>)/gms, '<ul>$1</ul>');
+      // Paragraphs
+      html = html.split(/\n{2,}/).map(block => {
+        if (block.trim().startsWith('<h') || block.trim().startsWith('<ul') || block.trim().startsWith('<blockquote')) {
+          return block;
+        }
+        return `<p>${block.replace(/\n/g, '<br/>')}</p>`;
+      }).join('\n');
+      return html;
+    }
+
+    function updateBadges() {
+      const ankiCount = state.ankiCards.length;
+      const quizCount = state.questions.length;
+      const ankiBadge = $('#anki-badge');
+      const quizBadge = $('#quiz-badge');
+      if (ankiCount > 0) {
+        ankiBadge.textContent = ankiCount;
+        ankiBadge.classList.remove('hidden');
+      } else {
+        ankiBadge.classList.add('hidden');
+      }
+      if (quizCount > 0) {
+        quizBadge.textContent = quizCount;
+        quizBadge.classList.remove('hidden');
+      } else {
+        quizBadge.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      $$('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white shadow-sm'
+          : 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800/60';
+      });
+      $$('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
+      });
+    }
+
+    // =========================================================================
+    // Tab 1: Upload & Controls
+    // =========================================================================
+    $$('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    $('#anki-count').addEventListener('input', (e) => { $('#anki-count-val').textContent = e.target.value; });
+    $('#quiz-count').addEventListener('input', (e) => { $('#quiz-count-val').textContent = e.target.value; });
+    $('#lecture-text').addEventListener('input', (e) => { $('#char-count').textContent = `${e.target.value.length.toLocaleString()} chars`; });
+
+    // Drag & Drop
+    const dropzone = $('#dropzone');
+    const fileInput = $('#file-input');
+
+    dropzone.addEventListener('click', (e) => {
+      if (e.target.id === 'btn-clear-file') return;
+      fileInput.click();
+    });
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-indigo-500', 'bg-indigo-500/5'); });
+    dropzone.addEventListener('dragleave', () => { dropzone.classList.remove('border-indigo-500', 'bg-indigo-500/5'); });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('border-indigo-500', 'bg-indigo-500/5');
+      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length) handleFile(e.target.files[0]);
+    });
+
+    function handleFile(file) {
+      const reader = new FileReader();
+      if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
+        reader.onload = () => {
+          const base64 = reader.result.split(',')[1];
+          state.uploadedFile = { name: file.name, mimeType: 'application/pdf', base64Data: base64 };
+          $('#file-name').textContent = `${file.name} (PDF ready for Gemini)`;
+          $('#file-badge').classList.remove('hidden');
+          showToast(`Loaded PDF: ${file.name}`, 'success');
+        };
+        reader.readAsDataURL(file);
+      } else {
+        reader.onload = () => {
+          state.uploadedFile = { name: file.name, mimeType: 'text/plain', text: reader.result };
+          $('#lecture-text').value = reader.result;
+          $('#char-count').textContent = `${reader.result.length.toLocaleString()} chars`;
+          $('#file-name').textContent = file.name;
+          $('#file-badge').classList.remove('hidden');
+          showToast(`Loaded text file: ${file.name}`, 'success');
+        };
+        reader.readAsText(file);
+      }
+    }
+
+    $('#btn-clear-file').addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.uploadedFile = null;
+      fileInput.value = '';
+      $('#file-badge').classList.add('hidden');
+    });
+
+    // =========================================================================
+    // Sample Lecture Data (Instant Demo)
+    // =========================================================================
+    $('#btn-load-sample').addEventListener('click', () => {
+      state.notesMarkdown = `# Antimicrobial Resistance Mechanisms — High-Yield Review
+
+## 1. Beta-Lactam Resistance
+- **Beta-lactamases (ESBLs, AmpC, Carbapenemases):** Hydrolyze the beta-lactam ring before the drug can bind Penicillin-Binding Proteins (PBPs).
+- **Altered PBPs (PBP2a in MRSA):** Encoded by the *mecA* gene on the SCC*mec* cassette. Prevents binding of all beta-lactams **except ceftaroline** (5th-gen cephalosporin).
+- **Porin Loss:** Decreased outer membrane permeability in Gram-negatives (e.g., *Pseudomonas*, *Enterobacter*).
+
+> **Clinical Pearl / Board Context:** Carbapenem-resistant *Enterobacterales* (CRE) often produce KPC (serine carbapenemase) or NDM-1 (metallo-beta-lactamase, requires Zn2+ and is NOT inhibited by avibactam or vaborbactam).
+
+## 2. Glycopeptide Resistance (VRE)
+- **Mechanism:** *vanA* gene cluster substitutes **D-Ala-D-Ala** with **D-Ala-D-Lac** in peptidoglycan precursors.
+- **Result:** Loss of 1 critical hydrogen bond → ~1000-fold reduction in vancomycin binding affinity.
+
+> **Clinical Pearl / Board Context:** First-line options for VRE include **linezolid** (oxazolidinone; watch for thrombocytopenia & serotonin syndrome) or **daptomycin** (avoid in pneumonia because pulmonary surfactant inactivates it).
+
+## 3. Aminoglycoside & Macrolide Resistance
+- **Aminoglycosides:** Bacterial transferase enzymes (acetylation, phosphorylation, adenylation) modify the drug so it cannot bind the 30S ribosomal subunit.
+- **Macrolides / Clindamycin:** Methylation of the 23S rRNA (50S subunit) encoded by the *erm* gene confers inducible resistance (positive **D-test**).`;
+
+      state.ankiCards = [
+        { id: 1, include: true, type: 'Cloze', front: 'MRSA beta-lactam resistance is mediated by {{c1::altered PBP2a}}, encoded by the {{c2::mecA}} gene.', back: 'Only beta-lactam with MRSA activity is ceftaroline.', tags: 'microbiology,mrsa,antibiotics' },
+        { id: 2, include: true, type: 'Basic', front: 'What peptidoglycan precursor substitution mediates vancomycin resistance in VRE?', back: 'D-Ala-D-Ala → D-Ala-D-Lac (mediated by vanA gene; loses 1 hydrogen bond).', tags: 'microbiology,vre,vancomycin' },
+        { id: 3, include: true, type: 'Basic', front: 'Why is daptomycin contraindicated for treating VRE pneumonia?', back: 'It is inactivated by pulmonary surfactant.', tags: 'pharmacology,daptomycin' },
+        { id: 4, include: true, type: 'Cloze', front: 'Inducible clindamycin resistance in S. aureus is caused by {{c1::23S rRNA methylation}} (erm gene) and detected by a positive {{c2::D-test}}.', back: 'Flattening of the clindamycin zone adjacent to erythromycin.', tags: 'microbiology,macrolides' },
+        { id: 5, include: true, type: 'Basic', front: 'Which beta-lactamase inhibitor class does NOT inhibit metallo-beta-lactamases (e.g., NDM-1)?', back: 'Avibactam / vaborbactam / clavulanate (MBLs require zinc ions for catalysis).', tags: 'microbiology,cre' },
+        { id: 6, include: true, type: 'Cloze', front: 'The most common mechanism of aminoglycoside resistance is {{c1::enzymatic modification}} (acetylation, phosphorylation, or adenylation) by bacterial transferases.', back: 'Prevents binding to the 30S ribosomal subunit.', tags: 'pharmacology,aminoglycosides' },
+      ];
+
+      state.questions = [
+        {
+          id: 1,
+          stem: 'A 62-year-old hospitalized man develops fever, hypotension, and purulent sputum 5 days after abdominal surgery. Blood cultures grow Gram-positive cocci in clusters that are catalase-positive and coagulase-positive. Susceptibility testing shows resistance to nafcillin and oxacillin. Which of the following best explains the primary mechanism of resistance in this isolate?',
+          options: [
+            'A. Production of a serine beta-lactamase that hydrolyzes the beta-lactam ring',
+            'B. Substitution of D-Ala-D-Ala with D-Ala-D-Lac in cell wall precursors',
+            'C. Synthesis of an altered penicillin-binding protein (PBP2a) encoded by the mecA gene',
+            'D. Methylation of the 23S rRNA component of the 50S ribosomal subunit',
+            'E. Upregulation of efflux pumps reducing intracellular drug accumulation'
+          ],
+          correct: 'C',
+          explanation: '**Correct (C):** Methicillin-resistant *Staphylococcus aureus* (MRSA) acquires the *mecA* gene, which encodes PBP2a—a transpeptidase with low affinity for nearly all beta-lactams (except ceftaroline).\n\n**Distractors:**\n- **A:** Describes penicillinase (e.g., MSSA resistance to penicillin G), not nafcillin/oxacillin resistance.\n- **B:** Describes vancomycin resistance in VRE (*vanA*).\n- **D:** Describes macrolide/clindamycin resistance (*erm* gene).\n- **E:** Common for tetracyclines/fluoroquinolones, not primary MRSA resistance.'
+        },
+        {
+          id: 2,
+          stem: 'A 71-year-old woman with a history of chronic indwelling Foley catheter develops urosepsis. Urine and blood cultures grow vancomycin-resistant *Enterococcus faecium* (VRE). Which of the following is a critical limitation if daptomycin is considered for a patient with concurrent pneumonia?',
+          options: [
+            'A. Rapid hydrolysis by renal dehydropeptidase-1',
+            'B. Inactivation by pulmonary surfactant',
+            'C. Severe risk of serotonin syndrome',
+            'D. Poor penetration across the blood-brain barrier',
+            'E. Irreversible binding to the 30S ribosomal subunit'
+          ],
+          correct: 'B',
+          explanation: '**Correct (B):** Daptomycin is inactivated by pulmonary surfactant and therefore should never be used to treat pneumonia. Linezolid is preferred for VRE pneumonia.\n\n**Distractors:**\n- **A:** Applies to imipenem (paired with cilastatin).\n- **C:** Applies to linezolid (weak MAO inhibitor).\n- **D:** True for some drugs, but surfactant inactivation is the specific pulmonary limitation.\n- **E:** Describes aminoglycosides.'
+        },
+        {
+          id: 3,
+          stem: 'A clinical microbiology lab performs disk diffusion testing on a *S. aureus* isolate from a skin abscess. Placing an erythromycin disk adjacent to a clindamycin disk results in a D-shaped flattening of the clindamycin zone of inhibition. What genetic mechanism underlies this finding?',
+          options: [
+            'A. Enzymatic acetylation of the drug',
+            'B. Mutation in DNA gyrase (gyrA)',
+            'C. Acquisition of the erm gene leading to 23S rRNA methylation',
+            'D. Expression of the vanA operon',
+            'E. Outer membrane porin deletion'
+          ],
+          correct: 'C',
+          explanation: '**Correct (C):** A positive **D-test** indicates inducible clindamycin resistance mediated by the *erm* gene (methylation of the 23S rRNA on the 50S ribosomal subunit).\n\n**Distractors:**\n- **A:** Aminoglycoside resistance.\n- **B:** Fluoroquinolone resistance.\n- **D:** Vancomycin resistance (VRE).\n- **E:** Gram-negative resistance to beta-lactams/carbapenems.'
+        }
+      ];
+
+      $('#lecture-text').value = '[Sample Lecture Loaded: Antimicrobial Resistance Mechanisms — Click "Generate" to run Gemini on your own notes, or explore Tabs 2, 3, and 4 immediately.]';
+      $('#char-count').textContent = `${$('#lecture-text').value.length} chars`;
+      renderNotes();
+      renderAnkiTable();
+      resetQuizState();
+      renderQuiz();
+      updateBadges();
+      showToast('Loaded Sample Lecture (Antimicrobial Resistance)! Check Tabs 2–4.', 'success');
+      switchTab('notes');
+    });
+
+    // =========================================================================
+    // Gemini API Integration
+    // =========================================================================
+    async function callGeminiWithRetry(payload, maxRetries = 3) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      let delay = 1000;
+      for (let i = 0; i <= maxRetries; i++) {
+        try {
+          const resp = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!resp.ok) {
+            if (resp.status === 429 && i < maxRetries) {
+              await new Promise(r => setTimeout(r, delay));
+              delay *= 2;
+              continue;
+            }
+            const errText = await resp.text();
+            throw new Error(`API Error (${resp.status}): ${errText}`);
+          }
+          return await resp.json();
+        } catch (err) {
+          if (i === maxRetries) throw err;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    $('#btn-generate').addEventListener('click', async () => {
+      const text = $('#lecture-text').value.trim();
+      const hasPdf = state.uploadedFile && state.uploadedFile.mimeType === 'application/pdf';
+      if (!text && !hasPdf) {
+        showToast('Please paste lecture notes, drop a file, or click Load Sample Lecture.', 'warn');
+        return;
+      }
+
+      const focus = $('#study-focus').value.trim() || 'General Medicine';
+      const ankiCount = parseInt($('#anki-count').value, 10);
+      const quizCount = parseInt($('#quiz-count').value, 10);
+      const sourceMode = document.querySelector('input[name="source-mode"]:checked').value;
+
+      const btn = $('#btn-generate');
+      const statusEl = $('#gen-status');
+      btn.disabled = true;
+      $('#gen-btn-text').textContent = 'Generating with Gemini...';
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = 'Analyzing lecture material and forging Notes, Anki Cards, and USMLE Vignettes...';
+
+      const sourceInstruction = sourceMode === 'blend_board'
+        ? 'Blend the uploaded lecture material with classic high-yield USMLE Step 1/2 clinical associations and board-style pearls.'
+        : 'Base the practice questions and flashcards strictly on the concepts and facts contained in the uploaded lecture material.';
+
+      const promptText = `You are an expert medical school educator and USMLE question writer.
+Study Focus / System: ${focus}
+Mode: ${sourceInstruction}
+
+Generate a complete study bundle containing:
+1. "notesMarkdown": Clean, well-structured high-yield Markdown study notes. Use # / ## headings, bullet lists, and put supplemental clinical pearls in blockquote callouts starting with "> **Clinical Pearl / Board Context:** ".
+2. "ankiCards": Exactly ${ankiCount} atomic, high-yield flashcards (mix of "Basic" and "Cloze" using {{c1::...}} syntax).
+3. "questions": Exactly ${quizCount} USMLE-style clinical vignette multiple-choice questions with 5 options labeled "A. ..." through "E. ...", the single correct letter ("A"-"E"), and a detailed explanation covering why the correct choice is right AND why each distractor is wrong.`;
+
+      const userParts = [{ text: promptText }];
+      if (hasPdf) {
+        userParts.push({ inlineData: { mimeType: 'application/pdf', data: state.uploadedFile.base64Data } });
+      }
+      if (text) {
+        userParts.push({ text: `\n\n--- LECTURE MATERIAL ---\n${text}` });
+      }
+
+      const payload = {
+        contents: [{ role: 'user', parts: userParts }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              notesMarkdown: { type: 'STRING' },
+              ankiCards: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    type: { type: 'STRING', enum: ['Basic', 'Cloze'] },
+                    front: { type: 'STRING' },
+                    back: { type: 'STRING' },
+                    tags: { type: 'STRING' }
+                  },
+                  required: ['type', 'front', 'back', 'tags']
+                }
+              },
+              questions: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    stem: { type: 'STRING' },
+                    options: { type: 'ARRAY', items: { type: 'STRING' } },
+                    correct: { type: 'STRING', enum: ['A', 'B', 'C', 'D', 'E'] },
+                    explanation: { type: 'STRING' }
+                  },
+                  required: ['stem', 'options', 'correct', 'explanation']
+                }
+              }
+            },
+            required: ['notesMarkdown', 'ankiCards', 'questions']
+          }
+        }
+      };
+
+      try {
+        const result = await callGeminiWithRetry(payload);
+        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJson) throw new Error('Empty response from Gemini API.');
+        const data = JSON.parse(rawJson);
+
+        state.notesMarkdown = data.notesMarkdown || '';
+        state.ankiCards = (data.ankiCards || []).map((c, idx) => ({
+          id: Date.now() + idx,
+          include: true,
+          type: c.type === 'Cloze' ? 'Cloze' : 'Basic',
+          front: c.front || '',
+          back: c.back || '',
+          tags: (c.tags || '').replace(/\s+/g, '_')
+        }));
+        state.questions = (data.questions || []).map((q, idx) => ({
+          id: Date.now() + idx,
+          stem: q.stem || '',
+          options: q.options || [],
+          correct: q.correct || 'A',
+          explanation: q.explanation || ''
+        }));
+
+        renderNotes();
+        renderAnkiTable();
+        resetQuizState();
+        renderQuiz();
+        updateBadges();
+        showToast(`Generated ${state.ankiCards.length} Anki cards & ${state.questions.length} USMLE questions!`, 'success');
+        switchTab('notes');
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Generation failed. Try Load Sample Lecture to test UI.', 'error');
+      } finally {
+        btn.disabled = false;
+        $('#gen-btn-text').textContent = 'Generate Study Suite with Gemini';
+        statusEl.classList.add('hidden');
+      }
+    });
+
+    // =========================================================================
+    // Tab 2: Notes Renderer & Export
+    // =========================================================================
+    function renderNotes() {
+      const container = $('#notes-container');
+      if (!state.notesMarkdown) {
+        container.innerHTML = `<div class="text-center text-slate-500 py-16"><p class="text-sm">No study notes generated yet.</p></div>`;
+        return;
+      }
+      container.innerHTML = simpleMarkdownToHtml(state.notesMarkdown);
+    }
+
+    $('#btn-download-md').addEventListener('click', () => {
+      if (!state.notesMarkdown) { showToast('No notes to download.', 'warn'); return; }
+      const blob = new Blob([state.notesMarkdown], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `medforge_notes_${Date.now()}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // =========================================================================
+    // Tab 3: Anki Deck Builder
+    // =========================================================================
+    function renderAnkiTable() {
+      const tbody = $('#anki-tbody');
+      if (!state.ankiCards.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-slate-500 py-14">No flashcards yet. Generate a study suite or click <strong>+ Add Card</strong>.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.ankiCards.map((card, i) => `
+        <tr class="hover:bg-slate-800/40 transition align-top" data-idx="${i}">
+          <td class="py-3 px-3 text-center">
+            <input type="checkbox" ${card.include ? 'checked' : ''} class="anki-chk accent-indigo-500 mt-1 cursor-pointer" data-idx="${i}" />
+          </td>
+          <td class="py-3 px-3">
+            <select class="anki-type bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none focus:border-indigo-500" data-idx="${i}">
+              <option value="Basic" ${card.type === 'Basic' ? 'selected' : ''}>Basic</option>
+              <option value="Cloze" ${card.type === 'Cloze' ? 'selected' : ''}>Cloze</option>
+            </select>
+          </td>
+          <td class="py-3 px-3">
+            <textarea rows="2" class="anki-front w-full bg-slate-950/70 border border-slate-800 focus:border-indigo-500 rounded-lg p-2 text-xs text-slate-100 outline-none font-mono leading-relaxed" data-idx="${i}">${escapeHtml(card.front)}</textarea>
+          </td>
+          <td class="py-3 px-3">
+            <textarea rows="2" class="anki-back w-full bg-slate-950/70 border border-slate-800 focus:border-indigo-500 rounded-lg p-2 text-xs text-slate-300 outline-none leading-relaxed" data-idx="${i}">${escapeHtml(card.back)}</textarea>
+          </td>
+          <td class="py-3 px-3">
+            <input type="text" value="${escapeHtml(card.tags)}" class="anki-tags w-full bg-slate-950/70 border border-slate-800 focus:border-indigo-500 rounded-lg px-2 py-1.5 text-xs text-indigo-300 outline-none font-mono" data-idx="${i}" />
+          </td>
+          <td class="py-3 px-3 text-center">
+            <button class="anki-del text-slate-500 hover:text-rose-400 p-1 rounded transition" data-idx="${i}" title="Delete card">&times;</button>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('.anki-chk').forEach(el => el.addEventListener('change', e => { state.ankiCards[e.target.dataset.idx].include = e.target.checked; }));
+      tbody.querySelectorAll('.anki-type').forEach(el => el.addEventListener('change', e => { state.ankiCards[e.target.dataset.idx].type = e.target.value; }));
+      tbody.querySelectorAll('.anki-front').forEach(el => el.addEventListener('input', e => { state.ankiCards[e.target.dataset.idx].front = e.target.value; }));
+      tbody.querySelectorAll('.anki-back').forEach(el => el.addEventListener('input', e => { state.ankiCards[e.target.dataset.idx].back = e.target.value; }));
+      tbody.querySelectorAll('.anki-tags').forEach(el => el.addEventListener('input', e => { state.ankiCards[e.target.dataset.idx].tags = e.target.value; }));
+      tbody.querySelectorAll('.anki-del').forEach(el => el.addEventListener('click', e => {
+        state.ankiCards.splice(Number(e.target.dataset.idx), 1);
+        renderAnkiTable();
+        updateBadges();
+      }));
+    }
+
+    $('#anki-select-all').addEventListener('change', (e) => {
+      state.ankiCards.forEach(c => c.include = e.target.checked);
+      renderAnkiTable();
+    });
+
+    $('#btn-add-card').addEventListener('click', () => {
+      state.ankiCards.push({ id: Date.now(), include: true, type: 'Basic', front: '', back: '', tags: 'medforge' });
+      renderAnkiTable();
+      updateBadges();
+    });
+
+    $('#btn-export-csv').addEventListener('click', () => {
+      const selected = state.ankiCards.filter(c => c.include && c.front.trim());
+      if (!selected.length) { showToast('No selected cards to export.', 'warn'); return; }
+      const csvEscape = (s) => `"${String(s ?? '').replace(/"/g, '""')}"`;
+      const rows = selected.map(c => [csvEscape(c.front), csvEscape(c.back), csvEscape(c.tags)].join(','));
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `medforge_anki_${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${selected.length} cards to .csv!`, 'success');
+    });
+
+    $('#btn-push-anki').addEventListener('click', async () => {
+      const selected = state.ankiCards.filter(c => c.include && c.front.trim());
+      const banner = $('#anki-status-banner');
+      if (!selected.length) { showToast('No selected cards to push.', 'warn'); return; }
+
+      banner.classList.remove('hidden');
+      banner.className = 'rounded-xl p-3 text-xs border bg-slate-900 border-slate-700 text-slate-300';
+      banner.textContent = 'Connecting to AnkiConnect at http://127.0.0.1:8765...';
+
+      const notes = selected.map(c => ({
+        deckName: 'Default',
+        modelName: c.type === 'Cloze' ? 'Cloze' : 'Basic',
+        fields: c.type === 'Cloze' ? { Text: c.front, Extra: c.back } : { Front: c.front, Back: c.back },
+        options: { allowDuplicate: false },
+        tags: c.tags.split(',').map(t => t.trim().replace(/\s+/g, '_')).filter(Boolean)
+      }));
+
+      try {
+        const resp = await fetch('http://127.0.0.1:8765', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'addNotes', version: 6, params: { notes } })
+        });
+        const data = await resp.json();
+        if (data.error) throw new Error(data.error);
+        const added = (data.result || []).filter(Boolean).length;
+        banner.className = 'rounded-xl p-3 text-xs border bg-emerald-950/60 border-emerald-500/40 text-emerald-200';
+        banner.textContent = `Success! Added ${added} of ${selected.length} cards to your "Default" deck via AnkiConnect.`;
+      } catch (err) {
+        banner.className = 'rounded-xl p-3 text-xs border bg-amber-950/60 border-amber-500/40 text-amber-200';
+        banner.innerHTML = `Could not reach AnkiConnect on <code>localhost:8765</code> (likely not running or blocked by browser CORS). Use <strong>Export Selected (.csv)</strong> for instant import, or add this origin to AnkiConnect's <code>webCorsOriginList</code>.`;
+      }
+    });
+
+    // =========================================================================
+    // Tab 4: USMLE-Style Quiz Engine
+    // =========================================================================
+    function resetQuizState() {
+      state.quiz.activeIndices = state.questions.map((_, i) => i);
+      state.quiz.currentPos = 0;
+      state.quiz.answers = {};
+      state.quiz.strikethroughs = {};
+      state.quiz.examSubmitted = false;
+    }
+
+    $('#mode-instant').addEventListener('click', () => {
+      state.quiz.mode = 'instant';
+      $('#mode-instant').className = 'px-2.5 py-1 rounded-md font-medium bg-indigo-600 text-white transition';
+      $('#mode-exam').className = 'px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition';
+      renderQuiz();
+    });
+
+    $('#mode-exam').addEventListener('click', () => {
+      state.quiz.mode = 'exam';
+      $('#mode-exam').className = 'px-2.5 py-1 rounded-md font-medium bg-indigo-600 text-white transition';
+      $('#mode-instant').className = 'px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition';
+      renderQuiz();
+    });
+
+    $('#btn-submit-exam').addEventListener('click', () => {
+      state.quiz.examSubmitted = true;
+      renderQuiz();
+      showToast('Exam submitted! Review your explanations below.', 'success');
+    });
+
+    $('#btn-retry-incorrect').addEventListener('click', () => {
+      const wrong = state.questions
+        .map((q, i) => ({ q, i }))
+        .filter(({ q, i }) => state.quiz.answers[i] && state.quiz.answers[i] !== q.correct)
+        .map(({ i }) => i);
+      if (!wrong.length) { showToast('No incorrect questions to retry!', 'success'); return; }
+      state.quiz.activeIndices = wrong;
+      state.quiz.currentPos = 0;
+      state.quiz.examSubmitted = false;
+      wrong.forEach(idx => {
+        delete state.quiz.answers[idx];
+        delete state.quiz.strikethroughs[idx];
+      });
+      renderQuiz();
+      showToast(`Retrying ${wrong.length} incorrect question(s).`, 'info');
+    });
+
+    function renderQuiz() {
+      const navWrapper = $('#quiz-nav-wrapper');
+      const cardEl = $('#quiz-card');
+      const active = state.quiz.activeIndices;
+
+      if (!active.length || !state.questions.length) {
+        navWrapper.classList.add('hidden');
+        cardEl.innerHTML = `<div class="text-center text-slate-500 py-16"><p class="text-sm">No quiz questions generated yet. Upload a lecture or click <strong>Load Sample Lecture</strong> in Tab 1.</p></div>`;
+        $('#quiz-score').textContent = '0';
+        $('#quiz-total').textContent = '0';
+        return;
+      }
+
+      navWrapper.classList.remove('hidden');
+      const qIdx = active[state.quiz.currentPos];
+      const q = state.questions[qIdx];
+      const selectedLetter = state.quiz.answers[qIdx];
+      const showFeedback = (state.quiz.mode === 'instant' && Boolean(selectedLetter)) || state.quiz.examSubmitted;
+      const strikes = state.quiz.strikethroughs[qIdx] || new Set();
+
+      // Score calculation
+      let answeredCount = 0;
+      let correctCount = 0;
+      let incorrectCount = 0;
+      active.forEach(idx => {
+        const ans = state.quiz.answers[idx];
+        if (ans) {
+          answeredCount++;
+          if (ans === state.questions[idx].correct) correctCount++;
+          else incorrectCount++;
+        }
+      });
+      $('#quiz-score').textContent = correctCount;
+      $('#quiz-total').textContent = active.length;
+      $('#quiz-progress-bar').style.width = `${Math.round((answeredCount / active.length) * 100)}%`;
+
+      // Submit / Retry buttons
+      $('#btn-submit-exam').classList.toggle('hidden', !(state.quiz.mode === 'exam' && !state.quiz.examSubmitted));
+      $('#btn-retry-incorrect').classList.toggle('hidden', !(incorrectCount > 0 && (state.quiz.mode === 'instant' || state.quiz.examSubmitted)));
+
+      // Pills
+      $('#quiz-pills').innerHTML = active.map((idx, pos) => {
+        const ans = state.quiz.answers[idx];
+        const isCurrent = pos === state.quiz.currentPos;
+        let style = 'bg-slate-800 border-slate-700 text-slate-300';
+        if (ans) {
+          if (state.quiz.mode === 'instant' || state.quiz.examSubmitted) {
+            style = ans === state.questions[idx].correct
+              ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+              : 'bg-rose-500/20 border-rose-500/50 text-rose-300';
+          } else {
+            style = 'bg-indigo-500/20 border-indigo-500/50 text-indigo-300';
+          }
+        }
+        return `<button class="quiz-pill w-8 h-8 rounded-lg border text-xs font-mono font-semibold transition ${style} ${isCurrent ? 'ring-2 ring-indigo-400' : ''}" data-pos="${pos}">${pos + 1}</button>`;
+      }).join('');
+
+      $$('.quiz-pill').forEach(btn => btn.addEventListener('click', (e) => {
+        state.quiz.currentPos = Number(e.target.dataset.pos);
+        renderQuiz();
+      }));
+
+      // Render Question
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+      const optionsHtml = q.options.map((opt, oi) => {
+        const letter = letters[oi] || opt[0];
+        const isSelected = selectedLetter === letter;
+        const isCorrect = letter === q.correct;
+        const isStruck = strikes.has(letter);
+
+        let optStyle = 'bg-slate-950/60 border-slate-800 hover:border-slate-600 text-slate-200';
+        if (showFeedback) {
+          if (isCorrect) optStyle = 'bg-emerald-500/15 border-emerald-500/60 text-emerald-100';
+          else if (isSelected && !isCorrect) optStyle = 'bg-rose-500/15 border-rose-500/60 text-rose-100';
+          else optStyle = 'bg-slate-950/40 border-slate-800/70 text-slate-400';
+        } else if (isSelected) {
+          optStyle = 'bg-indigo-500/15 border-indigo-500 text-white';
+        }
+
+        return `
+          <div class="quiz-opt-row flex items-center gap-2 p-3.5 rounded-xl border cursor-pointer transition select-none ${optStyle}" data-letter="${letter}">
+            <div class="flex-1 text-sm leading-snug ${isStruck ? 'line-through opacity-45' : ''}">${escapeHtml(opt)}</div>
+            <button type="button" class="strike-btn shrink-0 w-7 h-7 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-slate-200 flex items-center justify-center text-xs font-mono transition" data-letter="${letter}" title="Eliminate option">×</button>
+          </div>
+        `;
+      }).join('');
+
+      cardEl.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <span class="text-xs font-mono uppercase tracking-wider text-indigo-400">Question ${state.quiz.currentPos + 1} of ${active.length}</span>
+            ${showFeedback ? (selectedLetter === q.correct
+              ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Correct</span>`
+              : `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/30">Incorrect — Answer: ${q.correct}</span>`) : ''}
+          </div>
+
+          <p class="text-[15px] leading-relaxed text-slate-100 font-normal">${escapeHtml(q.stem)}</p>
+
+          <div class="space-y-2.5">
+            ${optionsHtml}
+          </div>
+
+          ${showFeedback ? `
+            <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-5 markdown-body fade-in">
+              <h3 class="!mt-0 text-indigo-300 text-sm uppercase tracking-wider">Explanation &amp; Distractor Rationale</h3>
+              ${simpleMarkdownToHtml(q.explanation)}
+            </div>
+          ` : ''}
+
+          <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+            <button id="quiz-prev" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 disabled:opacity-40 transition" ${state.quiz.currentPos === 0 ? 'disabled' : ''}>← Previous</button>
+            <button id="quiz-next" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white disabled:opacity-40 transition" ${state.quiz.currentPos === active.length - 1 ? 'disabled' : ''}>Next →</button>
+          </div>
+        </div>
+      `;
+
+      // Option click & right-click strikethrough
+      cardEl.querySelectorAll('.quiz-opt-row').forEach(row => {
+        row.addEventListener('click', (e) => {
+          if (e.target.classList.contains('strike-btn')) return;
+          if (state.quiz.examSubmitted) return;
+          state.quiz.answers[qIdx] = row.dataset.letter;
+          renderQuiz();
+        });
+        row.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          toggleStrike(qIdx, row.dataset.letter);
+        });
+      });
+
+      cardEl.querySelectorAll('.strike-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleStrike(qIdx, btn.dataset.letter);
+        });
+      });
+
+      $('#quiz-prev').addEventListener('click', () => {
+        if (state.quiz.currentPos > 0) { state.quiz.currentPos--; renderQuiz(); }
+      });
+      $('#quiz-next').addEventListener('click', () => {
+        if (state.quiz.currentPos < active.length - 1) { state.quiz.currentPos++; renderQuiz(); }
+      });
+    }
+
+    function toggleStrike(qIdx, letter) {
+      if (!state.quiz.strikethroughs[qIdx]) state.quiz.strikethroughs[qIdx] = new Set();
+      const s = state.quiz.strikethroughs[qIdx];
+      if (s.has(letter)) s.delete(letter);
+      else s.add(letter);
+      renderQuiz();
+    }
+  </script>
+</body>
+</html>
