@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MedForge — Lecture-to-Anki & USMLE Quiz Studio</title>
+  <title>WILSON — Local CSV USMLE Quiz Interface</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -17,309 +17,433 @@
             sans: ['Inter', 'system-ui', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              400: '#818cf8',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-            }
-          }
-        }
-      }
-    }
+        },
+      },
+    };
   </script>
   <style>
-    /* Custom scrollbar for dark mode */
+    body {
+      background-color: #070b14;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(6, 182, 212, 0.07), transparent 36%),
+        radial-gradient(circle at 88% 4%, rgba(16, 185, 129, 0.07), transparent 38%);
+    }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
-    .fade-in { animation: fadeIn 0.25s ease-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-    .markdown-body h1 { font-size: 1.5rem; font-weight: 700; color: #f8fafc; margin: 1.25rem 0 0.75rem; border-bottom: 1px solid #334155; padding-bottom: 0.35rem; }
-    .markdown-body h2 { font-size: 1.25rem; font-weight: 600; color: #e2e8f0; margin: 1.15rem 0 0.5rem; }
-    .markdown-body h3 { font-size: 1.05rem; font-weight: 600; color: #a5b4fc; margin: 1rem 0 0.4rem; }
-    .markdown-body p { margin-bottom: 0.75rem; line-height: 1.65; color: #cbd5e1; }
-    .markdown-body ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.75rem; color: #cbd5e1; }
-    .markdown-body li { margin-bottom: 0.35rem; line-height: 1.6; }
-    .markdown-body blockquote {
-      border-left: 4px solid #6366f1;
-      background: rgba(99, 102, 241, 0.1);
-      padding: 0.75rem 1rem;
-      margin: 1rem 0;
-      border-radius: 0 0.5rem 0.5rem 0;
-      color: #e0e7ff;
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .markdown-body strong { color: #f8fafc; font-weight: 600; }
-    .markdown-body code { background: #1e293b; padding: 0.15rem 0.4rem; border-radius: 0.25rem; font-family: 'JetBrains Mono', monospace; font-size: 0.875em; color: #93c5fd; }
+    .option-struck .option-text {
+      text-decoration: line-through;
+      opacity: 0.4;
+    }
+    /* Custom styled range slider */
+    input[type="range"].wilson-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+      outline: none;
+    }
+    input[type="range"].wilson-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #22d3ee, #10b981);
+      border: 2px solid #0f172a;
+      cursor: pointer;
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].wilson-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"].wilson-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #22d3ee, #10b981);
+      border: 2px solid #0f172a;
+      cursor: pointer;
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-indigo-500/30">
+<body class="text-slate-100 min-h-screen flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-100">
 
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
-        <!-- Brand -->
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-            </svg>
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand / New Geometric Hexagonal Shield Emblem -->
+      <div id="header-home-btn" class="flex items-center gap-3 cursor-pointer group select-none" title="Return to Upload & Setup">
+        <div class="w-10 h-10 flex items-center justify-center shrink-0">
+          <svg class="w-10 h-10 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="WILSON geometric emblem">
+            <defs>
+              <linearGradient id="wilsonHexGrad" x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#22d3ee" />
+                <stop offset="100%" stop-color="#10b981" />
+              </linearGradient>
+              <linearGradient id="wilsonHexFill" x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0891b2" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#059669" stop-opacity="0.16" />
+              </linearGradient>
+            </defs>
+            <!-- Outer hexagonal shield -->
+            <path d="M20 2.5L35.2 11.2V28.8L20 37.5L4.8 28.8V11.2L20 2.5Z" fill="url(#wilsonHexFill)" stroke="url(#wilsonHexGrad)" stroke-width="1.8" stroke-linejoin="round" />
+            <!-- Inner subtle hex accent -->
+            <path d="M20 6.5L31.7 13.2V26.8L20 33.5L8.3 26.8V13.2L20 6.5Z" stroke="url(#wilsonHexGrad)" stroke-opacity="0.28" stroke-width="1" stroke-linejoin="round" />
+            <!-- Abstract minimalist W / pulse brain-wave motif -->
+            <path d="M10.5 18.5L14.2 25L18 14.5L21.8 26L25.5 16L29.5 19.5" stroke="url(#wilsonHexGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-[0.22em] bg-gradient-to-r from-cyan-300 to-emerald-300 bg-clip-text text-transparent leading-none">WILSON</h1>
+            <span class="px-1.5 py-0.5 text-[9px] font-mono font-semibold uppercase tracking-widest rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 leading-none">Local QBank</span>
           </div>
-          <div>
-            <h1 class="text-base font-bold tracking-tight text-white leading-none">MedForge</h1>
-            <p class="text-xs text-slate-400 mt-0.5">Lecture-to-Anki &amp; USMLE Quiz Studio</p>
-          </div>
+          <p class="text-[11px] text-slate-400 mt-1 leading-none">USMLE-Style CSV Runner</p>
+        </div>
+      </div>
+
+      <!-- Header Right: Live Score Tracker & Back Button -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Live Score Pill (shown during active quiz) -->
+        <div id="header-score-tracker" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700/80 text-xs font-mono shadow-inner">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="header-score-text" class="text-slate-100 font-semibold">Score: 0/0 (0%)</span>
         </div>
 
-        <!-- Workspace Tabs -->
-        <nav class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800 overflow-x-auto">
-          <button data-tab="upload" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white shadow-sm">
-            <span>1. Upload &amp; Generate</span>
-          </button>
-          <button data-tab="notes" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
-            <span>2. Study Notes</span>
-          </button>
-          <button data-tab="anki" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
-            <span>3. Anki Deck</span>
-            <span id="anki-badge" class="hidden px-1.5 py-0.2 text-[10px] rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">0</span>
-          </button>
-          <button data-tab="quiz" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800/60">
-            <span>4. USMLE Quiz</span>
-            <span id="quiz-badge" class="hidden px-1.5 py-0.2 text-[10px] rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0</span>
-          </button>
-        </nav>
+        <button id="btn-back-to-setup" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 transition">
+          <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+          </svg>
+          <span class="hidden sm:inline">Setup</span>
+        </button>
       </div>
     </div>
   </header>
 
   <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
-    <!-- ================= TAB 1: UPLOAD & GENERATE ================= -->
-    <section id="tab-upload" class="tab-panel fade-in space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-slate-900/60 border border-slate-800 rounded-2xl p-5">
-        <div>
-          <h2 class="text-lg font-semibold text-white">Ingest Lecture Material</h2>
-          <p class="text-sm text-slate-400 mt-0.5">Drop your `.txt`, `.md`, or `.pdf` lecture slides, or paste notes below to synthesize notes, Anki cards, and board-style vignettes.</p>
+    <!-- ==================== VIEW 1: UPLOAD & SESSION SETUP ==================== -->
+    <section id="view-setup" class="fade-in space-y-6">
+      <!-- Hero Action Strip -->
+      <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div class="space-y-1.5 max-w-2xl">
+          <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Load a Local CSV Question Bank</h2>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            100% client-side with zero API keys or servers. Drop your <code class="text-cyan-300 font-mono text-xs bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800">.csv</code> bank below, or test instantly with the built-in 6-vignette sample bank.
+          </p>
         </div>
-        <button id="btn-load-sample" class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-medium text-indigo-300 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
-          </svg>
-          Load Sample Lecture (Antimicrobial Resistance)
-        </button>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button id="btn-load-sample" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 text-sm font-bold shadow-lg shadow-cyan-500/15 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+            </svg>
+            Load Sample QBank
+          </button>
+          <button id="btn-download-template" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-medium transition">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            Download Template .csv
+          </button>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left Column: Dropzone & Text Input -->
-        <div class="lg:col-span-7 space-y-4">
-          <div id="dropzone" class="relative border-2 border-dashed border-slate-700 hover:border-indigo-500/80 bg-slate-900/40 rounded-2xl p-8 text-center transition cursor-pointer group">
-            <input id="file-input" type="file" accept=".txt,.md,.pdf" class="hidden" />
-            <div class="w-12 h-12 mx-auto rounded-full bg-slate-800 group-hover:bg-indigo-500/20 flex items-center justify-center mb-3 transition">
-              <svg class="w-6 h-6 text-slate-400 group-hover:text-indigo-400 transition" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+      <!-- Grid: Dropzone + Dedicated .CSV Requirements Box -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Drag & Drop Zone -->
+        <div class="lg:col-span-7">
+          <div id="dropzone" class="h-full flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-cyan-400/70 bg-slate-900/45 rounded-2xl p-8 sm:p-10 text-center cursor-pointer transition group">
+            <input id="csv-file-input" type="file" accept=".csv,text/csv" class="hidden" />
+            <div class="w-14 h-14 rounded-2xl bg-slate-800/90 group-hover:bg-cyan-500/15 border border-slate-700 group-hover:border-cyan-400/40 flex items-center justify-center mb-4 transition">
+              <svg class="w-7 h-7 text-slate-400 group-hover:text-cyan-400 transition" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
               </svg>
             </div>
-            <p class="text-sm font-medium text-slate-200">Drag &amp; drop a lecture file here, or <span class="text-indigo-400 underline">browse</span></p>
-            <p class="text-xs text-slate-500 mt-1">Supports .txt, .md, and .pdf (PDF text is sent natively to Gemini multimodal or extracted locally)</p>
-            <div id="file-badge" class="hidden mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-xs text-indigo-200">
-              <span id="file-name">lecture.pdf</span>
-              <button id="btn-clear-file" type="button" class="text-indigo-300 hover:text-white ml-1">&times;</button>
+            <p class="text-base font-semibold text-slate-200">
+              Drag &amp; drop your <span class="text-cyan-400">.csv</span> question bank here
+            </p>
+            <p class="text-xs text-slate-400 mt-1">or <span class="text-emerald-400 underline underline-offset-4">click to browse</span> your computer</p>
+
+            <div id="loaded-bank-badge" class="hidden mt-5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-xs font-medium text-emerald-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="loaded-bank-text">0 questions loaded</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dedicated .CSV Requirements Reference Box -->
+        <aside class="lg:col-span-5 bg-slate-900/75 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+              </svg>
+              <h3 class="text-sm font-bold text-white tracking-wide">.CSV Requirements</h3>
+            </div>
+            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">RFC-4180</span>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Required Columns</p>
+            <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">stem</span>
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">option_a</span>
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">option_b</span>
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">option_c</span>
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">option_d</span>
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">correct</span>
             </div>
           </div>
 
           <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <label for="lecture-text" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Lecture Notes / Raw Content</label>
-              <span id="char-count" class="text-xs text-slate-500">0 chars</span>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-cyan-400">Optional Columns</p>
+            <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+              <span class="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 border border-slate-700">option_e</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 border border-slate-700">explanation</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 border border-slate-700">subject</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 border border-slate-700">difficulty</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 border border-slate-700">source</span>
             </div>
-            <textarea id="lecture-text" rows="11" placeholder="Paste lecture notes, learning objectives, or transcribed slides here..." class="w-full rounded-xl bg-slate-900 border border-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 p-4 text-sm text-slate-200 placeholder-slate-500 font-mono leading-relaxed outline-none transition"></textarea>
           </div>
-        </div>
 
-        <!-- Right Column: Generation Controls -->
-        <div class="lg:col-span-5">
-          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-5 sticky top-24">
-            <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Studio Settings</h3>
-
-            <div class="space-y-1.5">
-              <label for="study-focus" class="block text-sm font-medium text-slate-200">Study Focus / Organ System</label>
-              <input id="study-focus" type="text" placeholder="e.g., Microbiology, Antimicrobials, Cardiology" value="Microbiology & Antimicrobials" class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 px-3 py-2 text-sm text-white outline-none" />
-            </div>
-
-            <!-- Sliders -->
-            <div class="space-y-4 pt-1">
-              <div>
-                <div class="flex justify-between text-sm mb-1">
-                  <span class="text-slate-300 font-medium">Target Anki Cards</span>
-                  <span id="anki-count-val" class="text-indigo-400 font-mono font-semibold">10</span>
-                </div>
-                <input id="anki-count" type="range" min="5" max="30" value="10" class="w-full accent-indigo-500 cursor-pointer" />
-                <div class="flex justify-between text-[11px] text-slate-500 mt-0.5"><span>5</span><span>30</span></div>
-              </div>
-
-              <div>
-                <div class="flex justify-between text-sm mb-1">
-                  <span class="text-slate-300 font-medium">USMLE-Style Questions</span>
-                  <span id="quiz-count-val" class="text-indigo-400 font-mono font-semibold">5</span>
-                </div>
-                <input id="quiz-count" type="range" min="3" max="15" value="5" class="w-full accent-indigo-500 cursor-pointer" />
-                <div class="flex justify-between text-[11px] text-slate-500 mt-0.5"><span>3</span><span>15</span></div>
-              </div>
-            </div>
-
-            <!-- Question Source Mode -->
-            <div class="space-y-2 pt-1">
-              <label class="block text-sm font-medium text-slate-200">Question Source Mode</label>
-              <div class="grid grid-cols-1 gap-2">
-                <label class="flex items-start gap-3 p-3 rounded-xl border border-indigo-500/50 bg-indigo-500/10 cursor-pointer transition">
-                  <input type="radio" name="source-mode" value="lecture_only" checked class="mt-0.5 accent-indigo-500" />
-                  <div>
-                    <p class="text-sm font-medium text-white">Generate from Lecture (AI Vignettes)</p>
-                    <p class="text-xs text-slate-400">Strictly tests concepts, mechanisms, and facts present in your uploaded notes.</p>
-                  </div>
-                </label>
-                <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-700 bg-slate-950/60 hover:border-slate-600 cursor-pointer transition">
-                  <input type="radio" name="source-mode" value="blend_board" class="mt-0.5 accent-indigo-500" />
-                  <div>
-                    <p class="text-sm font-medium text-white">Blend Lecture + High-Yield Board Style</p>
-                    <p class="text-xs text-slate-400">Supplements your lecture with classic USMLE Step 1/2 clinical associations &amp; pearls.</p>
-                  </div>
-                </label>
-              </div>
-            </div>
-
-            <!-- Generate CTA -->
-            <button id="btn-generate" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
-              <svg id="gen-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
-              </svg>
-              <span id="gen-btn-text">Generate Study Suite with Gemini</span>
-            </button>
-
-            <div id="gen-status" class="hidden text-xs text-center text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 rounded-lg py-2 px-3"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= TAB 2: GROUNDED STUDY NOTES ================= -->
-    <section id="tab-notes" class="tab-panel hidden fade-in space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
-        <div>
-          <h2 class="text-lg font-semibold text-white">Grounded Study Notes</h2>
-          <p class="text-xs text-slate-400">Lecture core facts are separated from <span class="text-indigo-300 font-medium">Clinical Pearl / Board Context</span> callouts.</p>
-        </div>
-        <button id="btn-download-md" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-          </svg>
-          Download .md
-        </button>
+          <ul class="text-xs text-slate-400 space-y-1.5 pt-2 border-t border-slate-800/80 list-disc pl-4">
+            <li>Headers are <strong class="text-slate-200">case-insensitive</strong> and column order doesn't matter.</li>
+            <li>Encode file as <strong class="text-slate-200">UTF-8</strong> (Excel/Sheets BOM handled automatically).</li>
+            <li>Wrap cells containing commas or line breaks in <strong class="text-slate-200">double quotes</strong> (<code class="text-slate-300">"..."</code>).</li>
+            <li><code class="text-slate-300">correct</code> should be a single letter (<code class="text-emerald-300">A</code>–<code class="text-emerald-300">E</code>).</li>
+          </ul>
+        </aside>
       </div>
 
-      <div id="notes-container" class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 sm:p-8 markdown-body min-h-[320px]">
-        <div class="text-center text-slate-500 py-16">
-          <p class="text-sm">No study notes generated yet. Upload a lecture or click <strong>Load Sample Lecture</strong> in Tab 1.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= TAB 3: ANKI DECK BUILDER ================= -->
-    <section id="tab-anki" class="tab-panel hidden fade-in space-y-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
-        <div>
-          <h2 class="text-lg font-semibold text-white">Anki Deck Builder</h2>
-          <p class="text-xs text-slate-400">Edit cards inline, toggle inclusion, or add new Basic / Cloze (<code class="text-indigo-300">{{c1::...}}</code>) cards.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-add-card" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
-            + Add Card
-          </button>
-          <button id="btn-export-csv" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white shadow-sm transition">
-            Export Selected (.csv)
-          </button>
-          <button id="btn-push-anki" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-medium text-emerald-300 transition">
-            Push to AnkiConnect
-          </button>
-        </div>
-      </div>
-
-      <!-- AnkiConnect Status Banner -->
-      <div id="anki-status-banner" class="hidden rounded-xl p-3 text-xs border"></div>
-
-      <!-- Interactive Table -->
-      <div class="bg-slate-900/50 border border-slate-800 rounded-2xl overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-900 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-                <th class="py-3 px-3 w-10 text-center">
-                  <input id="anki-select-all" type="checkbox" checked class="accent-indigo-500 rounded cursor-pointer" title="Toggle all" />
-                </th>
-                <th class="py-3 px-3 w-24">Type</th>
-                <th class="py-3 px-3 min-w-[260px]">Front / Cloze Text</th>
-                <th class="py-3 px-3 min-w-[220px]">Back / Extra</th>
-                <th class="py-3 px-3 w-40">Tags</th>
-                <th class="py-3 px-3 w-12 text-center">Del</th>
-              </tr>
-            </thead>
-            <tbody id="anki-tbody" class="divide-y divide-slate-800/80 text-sm">
-              <tr>
-                <td colspan="6" class="text-center text-slate-500 py-14">No flashcards yet. Generate a study suite or click <strong>+ Add Card</strong>.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= TAB 4: USMLE-STYLE QUIZ ENGINE ================= -->
-    <section id="tab-quiz" class="tab-panel hidden fade-in space-y-5">
-      <!-- Quiz Controls Header -->
-      <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
-        <div class="flex items-center gap-4">
+      <!-- Session Setup Panel (Revealed after loading CSV / Sample) -->
+      <div id="setup-panel" class="hidden bg-slate-900/80 border border-slate-800 rounded-2xl p-6 sm:p-7 space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800 pb-4">
           <div>
-            <h2 class="text-lg font-semibold text-white">USMLE-Style Quiz Engine</h2>
-            <p class="text-xs text-slate-400">Right-click an option or click <span class="font-mono text-slate-300">×</span> to cross out distractors.</p>
+            <h3 class="text-lg font-bold text-white">Session Setup</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Filter your bank, choose question count, and pick your study mode.</p>
+          </div>
+          <div class="text-xs font-mono text-cyan-300 bg-cyan-500/10 border border-cyan-500/25 px-3 py-1.5 rounded-lg">
+            Matching: <span id="matching-count" class="font-bold">0</span> questions
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="flex items-center bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs">
-            <button id="mode-instant" class="px-2.5 py-1 rounded-md font-medium bg-indigo-600 text-white transition">Instant Feedback</button>
-            <button id="mode-exam" class="px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition">Exam Mode</button>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-end">
+          <!-- Subject Filter -->
+          <div class="space-y-1.5">
+            <label for="filter-subject" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Subject / Category</label>
+            <select id="filter-subject" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 px-3 py-2.5 text-sm text-slate-100 outline-none">
+              <option value="ALL">All Subjects</option>
+            </select>
           </div>
-          <div id="quiz-score-pill" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono text-slate-200">
-            Score: <span id="quiz-score">0</span>/<span id="quiz-total">0</span>
+
+          <!-- Difficulty Filter -->
+          <div class="space-y-1.5">
+            <label for="filter-difficulty" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Difficulty</label>
+            <select id="filter-difficulty" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 px-3 py-2.5 text-sm text-slate-100 outline-none">
+              <option value="ALL">All Difficulties</option>
+            </select>
           </div>
+
+          <!-- Interactive Range Slider for Question Count -->
+          <div class="space-y-2 md:col-span-2 lg:col-span-1">
+            <div class="flex items-center justify-between">
+              <label for="filter-count-slider" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Question Count</label>
+              <span class="text-xs font-mono text-emerald-300 font-semibold">
+                <span id="slider-val-label">0</span> / <span id="slider-max-label">0</span>
+              </span>
+            </div>
+            <div class="pt-1 pb-2">
+              <input id="filter-count-slider" type="range" min="1" max="1" value="1" class="wilson-slider w-full cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Shuffle Toggle -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Question Order</span>
+            <label class="flex items-center justify-between w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 cursor-pointer hover:border-slate-600 transition">
+              <span class="text-sm text-slate-200">Shuffle questions</span>
+              <input id="opt-shuffle" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Mode Toggle -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="mode-card flex items-start gap-3 p-4 rounded-xl border border-cyan-500/60 bg-cyan-500/10 cursor-pointer transition">
+            <input type="radio" name="quiz-mode" value="tutor" checked class="mt-1 accent-cyan-400" />
+            <div>
+              <p class="text-sm font-semibold text-white">Tutor Mode <span class="text-xs font-normal text-cyan-300 ml-1">(Instant Feedback &amp; Live Score)</span></p>
+              <p class="text-xs text-slate-400 mt-0.5">Grades each question immediately, updates your live header score, and shows the rationale.</p>
+            </div>
+          </label>
+          <label class="mode-card flex items-start gap-3 p-4 rounded-xl border border-slate-700 bg-slate-950/60 hover:border-slate-600 cursor-pointer transition">
+            <input type="radio" name="quiz-mode" value="exam" class="mt-1 accent-emerald-400" />
+            <div>
+              <p class="text-sm font-semibold text-white">Exam Mode <span class="text-xs font-normal text-slate-400 ml-1">(Reveal on Submit)</span></p>
+              <p class="text-xs text-slate-400 mt-0.5">Tracks answered count only while testing; reveals score and explanations when you submit.</p>
+            </div>
+          </label>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
+          <p class="text-xs text-slate-500">
+            Shortcuts:
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-slate-300">A–E</kbd> select &bull;
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-slate-300">&larr;/&rarr;</kbd> nav &bull;
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-slate-300">F</kbd> flag &bull;
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-slate-300">Enter</kbd> next/submit
+          </p>
+          <button id="btn-start-quiz" type="button" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition disabled:opacity-40 disabled:cursor-not-allowed">
+            Start Quiz
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </button>
         </div>
       </div>
+    </section>
 
-      <!-- Progress Bar & Question Navigator Pills -->
-      <div id="quiz-nav-wrapper" class="hidden space-y-3">
-        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-          <div id="quiz-progress-bar" class="h-full bg-indigo-500 transition-all duration-300" style="width: 0%"></div>
-        </div>
+    <!-- ==================== VIEW 2: QUIZ RUNNER ==================== -->
+    <section id="view-quiz" class="hidden fade-in space-y-5">
+      <!-- Top Bar: Counter, Score Pill, Metadata, Flag -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div id="quiz-pills" class="flex flex-wrap gap-1.5"></div>
-          <div class="flex items-center gap-2">
-            <button id="btn-submit-exam" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-medium text-white transition">Submit Exam</button>
-            <button id="btn-retry-incorrect" class="hidden px-3 py-1.5 rounded-lg bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-xs font-medium text-amber-300 transition">Retry Incorrect</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="quiz-q-counter" class="text-sm font-mono font-bold text-white">Question 1 of 6</span>
+            <span id="quiz-score-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Score: 0/0 (0%)</span>
+            <span id="quiz-subject-badge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Subject</span>
+            <span id="quiz-difficulty-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700">Medium</span>
+            <span id="quiz-source-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-mono text-slate-400 bg-slate-950 border border-slate-800">Source</span>
           </div>
+
+          <button id="btn-flag-question" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition bg-slate-950 border-slate-700 text-slate-300 hover:border-amber-500/60 hover:text-amber-300">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a48.524 48.524 0 01-.005-10.499l-3.11.732a9 9 0 01-6.085-.711l-.108-.054a9 9 0 00-6.208-.682L3 4.5M3 15V4.5" />
+            </svg>
+            <span id="flag-btn-label">Flag</span>
+          </button>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Navigator Pills -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div id="quiz-pills" class="flex flex-wrap gap-1.5"></div>
+          <span class="text-[11px] text-slate-500">Right-click or press <span class="font-mono text-slate-300">&times;</span> to cross out distractors</span>
         </div>
       </div>
 
       <!-- Active Question Card -->
-      <div id="quiz-card" class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 sm:p-8 min-h-[340px]">
-        <div class="text-center text-slate-500 py-16">
-          <p class="text-sm">No quiz questions generated yet. Upload a lecture or click <strong>Load Sample Lecture</strong> in Tab 1.</p>
+      <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+        <p id="quiz-stem" class="text-[15px] sm:text-base leading-relaxed text-slate-100 whitespace-pre-line"></p>
+
+        <!-- Answer Options -->
+        <div id="quiz-options" class="space-y-2.5"></div>
+
+        <!-- Explanation Panel -->
+        <div id="quiz-explanation-panel" class="hidden rounded-xl bg-slate-950/90 border border-slate-800 p-5 space-y-2 fade-in">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400">Explanation &amp; Rationale</h3>
+            <span id="quiz-verdict-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold"></span>
+          </div>
+          <p id="quiz-explanation-text" class="text-sm leading-relaxed text-slate-300 whitespace-pre-line"></p>
+        </div>
+
+        <!-- Navigation Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
+          <button id="btn-prev" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            &larr; Previous
+          </button>
+
+          <div class="flex items-center gap-2.5">
+            <button id="btn-submit-quiz" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-sm font-semibold text-emerald-300 transition">
+              Submit Quiz
+            </button>
+            <button id="btn-next" type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-sm font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed transition">
+              Next &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULTS & BREAKDOWN ==================== -->
+    <section id="view-results" class="hidden fade-in space-y-6">
+      <!-- Overall Score Card -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div class="space-y-1.5">
+          <p class="text-xs font-mono uppercase tracking-widest text-emerald-400">Session Complete</p>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            <span id="res-percent">0%</span>
+            <span class="text-base font-medium text-slate-400 ml-2">overall accuracy</span>
+          </h2>
+          <p id="res-summary-line" class="text-sm text-slate-400"></p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-4 py-3 text-center min-w-[92px]">
+            <p id="res-correct" class="text-2xl font-bold font-mono text-emerald-300">0</p>
+            <p class="text-[11px] text-emerald-200/80 uppercase tracking-wider mt-0.5">Correct</p>
+          </div>
+          <div class="bg-rose-500/10 border border-rose-500/30 rounded-xl px-4 py-3 text-center min-w-[92px]">
+            <p id="res-incorrect" class="text-2xl font-bold font-mono text-rose-300">0</p>
+            <p class="text-[11px] text-rose-200/80 uppercase tracking-wider mt-0.5">Incorrect</p>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-xl px-4 py-3 text-center min-w-[92px]">
+            <p id="res-unanswered" class="text-2xl font-bold font-mono text-slate-200">0</p>
+            <p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Unanswered</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subject-by-Subject Accuracy Breakdown -->
+      <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">Subject Breakdown</h3>
+          <span class="text-xs text-slate-400">Accuracy per <code class="text-slate-300">subject</code></span>
+        </div>
+        <div id="res-subject-bars" class="space-y-3.5"></div>
+      </div>
+
+      <!-- Full Question Review List with Expandable Explanations -->
+      <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">Question Review</h3>
+          <span class="text-xs text-slate-400">Click any question to expand its full explanation</span>
+        </div>
+        <div id="res-review-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Results Action Buttons -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button id="btn-upload-new-csv" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-medium text-slate-200 transition">
+          Upload New CSV
+        </button>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btn-retry-incorrect" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-sm font-semibold text-amber-300 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            Retry Incorrect Only (<span id="res-missed-count">0</span>)
+          </button>
+          <button id="btn-new-session-same" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 text-sm font-bold shadow-lg shadow-emerald-500/20 transition">
+            New Session (Same CSV)
+          </button>
         </div>
       </div>
     </section>
@@ -328,738 +452,740 @@
 
   <script>
     // =========================================================================
+    // Sample QBank CSV (6 Realistic USMLE-Style Clinical Vignettes)
+    // =========================================================================
+    const SAMPLE_CSV = `stem,option_a,option_b,option_c,option_d,option_e,correct,explanation,subject,difficulty,source
+"A 54-year-old man with a history of gout and hypertension presents for follow-up. His blood pressure is 148/92 mm Hg. Labs show serum creatinine 1.0 mg/dL, potassium 4.2 mEq/L, and uric acid 8.9 mg/dL. Which antihypertensive medication is most likely to precipitate an acute gout flare?","Lisinopril","Amlodipine","Hydrochlorothiazide","Losartan","Metoprolol",C,"Hydrochlorothiazide (a thiazide diuretic) competes with uric acid for secretion via the organic anion transporter (OAT) in the proximal tubule, raising serum uric acid and triggering acute gout flares. Losartan is uricosuric and is often preferred in patients with gout.",Pharmacology,Easy,"Sample QBank — Renal/CV"
+"A 62-year-old hospitalized man develops fever, hypotension, and purulent sputum 5 days after abdominal surgery. Blood cultures grow Gram-positive cocci in clusters that are catalase-positive and coagulase-positive. Susceptibility testing shows resistance to nafcillin and oxacillin. Which mechanism best explains this resistance?","Production of a serine beta-lactamase that hydrolyzes the beta-lactam ring","Substitution of D-Ala-D-Ala with D-Ala-D-Lac in cell wall precursors","Synthesis of an altered penicillin-binding protein (PBP2a) encoded by the mecA gene","Methylation of the 23S rRNA component of the 50S ribosomal subunit","Upregulation of multidrug efflux pumps",C,"Methicillin-resistant Staphylococcus aureus (MRSA) acquires the mecA gene, which encodes PBP2a—a transpeptidase with low affinity for nearly all beta-lactams except ceftaroline. Option B describes vancomycin resistance in VRE (vanA). Option D describes macrolide/clindamycin resistance (erm gene).",Microbiology,Medium,"Sample QBank — Infectious Disease"
+"A 67-year-old woman presents with 2 hours of substernal chest pressure radiating to the left jaw, diaphoresis, and nausea. ECG shows 3 mm ST-segment elevations in leads II, III, and aVF. Her blood pressure is 82/54 mm Hg and heart rate is 56/min. Jugular venous distension is present, and lung fields are clear to auscultation. Which medication should be avoided?","Aspirin","Unfractionated heparin","Clopidogrel","Nitroglycerin","Atorvastatin",D,"ST elevations in leads II, III, and aVF indicate an inferior myocardial infarction. Hypotension, JVD, and clear lungs suggest right ventricular (RV) infarction. Because the RV is preload-dependent, nitrates (nitroglycerin) cause venodilation, decrease preload, and can cause severe hypotension.",Cardiology,Medium,"Sample QBank — Acute Coronary"
+"A 28-year-old woman presents with fatigue, muscle cramps, and polyuria. Her blood pressure is 108/68 mm Hg. Labs reveal Na+ 138 mEq/L, K+ 2.8 mEq/L, Cl- 92 mEq/L, HCO3- 32 mEq/L, and markedly decreased urine calcium. Which nephron segment is most likely affected by her inherited channelopathy?","Proximal convoluted tubule","Thin descending loop of Henle","Thick ascending loop of Henle","Early distal convoluted tubule","Collecting duct principal cells",D,"Normotensive hypokalemic metabolic alkalosis with hypocalciuria is classic for Gitelman syndrome, an autosomal recessive defect in the Na+/Cl- cotransporter (NCC) in the early distal convoluted tubule. It mimics chronic thiazide use. (Bartter syndrome affects the thick ascending limb and causes hypercalciuria.)",Renal,Hard,"Sample QBank — Tubulopathies"
+"A 72-year-old man is brought to the emergency department with sudden-onset right-sided weakness and difficulty speaking. Examination shows right facial droop (sparing the forehead), right arm weakness greater than leg weakness, and nonfluent, effortful speech with intact comprehension. Which arterial territory is most likely occluded?","Left anterior cerebral artery","Left middle cerebral artery (superior division)","Left middle cerebral artery (inferior division)","Left posterior cerebral artery","Right middle cerebral artery",B,"Contralateral weakness affecting the face and arm more than the leg combined with expressive (Broca) aphasia (nonfluent speech, intact comprehension) localizes to the superior division of the left (dominant) middle cerebral artery.",Neurology,Easy,"Sample QBank — Stroke"
+"A 2-year-old boy is evaluated for progressive developmental delay, self-mutilation (lip and finger biting), choreoathetosis, and orange crystals in his diaper. Which enzyme is most likely deficient?","Adenosine deaminase (ADA)","Hypoxanthine-guanine phosphoribosyltransferase (HGPRT)","Xanthine oxidase","Glucose-6-phosphatase","Phenylalanine hydroxylase",B,"Lesch-Nyhan syndrome is an X-linked recessive deficiency of HGPRT, causing failure of the purine salvage pathway. Excess hypoxanthine and guanine are degraded into uric acid (orange 'sand' crystals in diapers), alongside self-mutilation and choreoathetosis.",Biochemistry,Easy,"Sample QBank — Metabolism"`;
+
+    // =========================================================================
     // Application State
     // =========================================================================
     const state = {
-      activeTab: 'upload',
-      uploadedFile: null, // { name, mimeType, base64Data, text }
-      notesMarkdown: '',
-      ankiCards: [], // { id, include, type, front, back, tags }
-      questions: [], // { id, stem, options: [], correct: 'A'..'E', explanation }
-      quiz: {
-        mode: 'instant', // 'instant' | 'exam'
-        examSubmitted: false,
-        activeIndices: [], // subset of question indices (supports Retry Incorrect)
-        currentPos: 0,
-        answers: {}, // { qIndex: 'A'..'E' }
-        strikethroughs: {}, // { qIndex: Set(['A', ...]) }
-      }
+      allQuestions: [],
+      sessionQuestions: [],
+      mode: 'tutor',        // 'tutor' | 'exam'
+      examSubmitted: false,
+      currentIndex: 0,
+      answers: {},          // { sessionIdx: 'A'..'E' }
+      flagged: new Set(),   // Set<sessionIdx>
+      strikethroughs: {},   // { sessionIdx: Set<'A'..'E'> }
     };
 
-    // =========================================================================
-    // Utility Helpers
-    // =========================================================================
     const $ = (sel) => document.querySelector(sel);
     const $$ = (sel) => document.querySelectorAll(sel);
+    const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
+    // =========================================================================
+    // Toast Helper
+    // =========================================================================
     function showToast(msg, type = 'info') {
       const container = $('#toast-container');
-      const colors = {
+      const styles = {
         info: 'bg-slate-800 border-slate-700 text-slate-100',
-        success: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200',
-        error: 'bg-rose-950/90 border-rose-500/50 text-rose-200',
-        warn: 'bg-amber-950/90 border-amber-500/50 text-amber-200',
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+        warn: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
       };
       const el = document.createElement('div');
-      el.className = `px-4 py-3 rounded-xl border text-xs font-medium shadow-xl fade-in ${colors[type] || colors.info}`;
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-medium shadow-xl fade-in transition-opacity duration-300 ${styles[type] || styles.info}`;
       el.textContent = msg;
       container.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3800);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
     }
 
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/>/g, '&gt;');
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/"/g, '&quot;');
     }
 
-    function simpleMarkdownToHtml(md) {
-      if (!md) return '';
-      let html = escapeHtml(md);
-      // Headings
-      html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
-      html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
-      html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
-      // Blockquotes
-      html = html.replace(/^&gt; (.*$)/gim, '<blockquote>$1</blockquote>');
-      // Bold & Italic & Inline Code
-      html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-      html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
-      html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
-      // Lists
-      html = html.replace(/^\- (.*$)/gim, '<li>$1</li>');
-      html = html.replace(/(<li>.*<\/li>)/gms, '<ul>$1</ul>');
-      // Paragraphs
-      html = html.split(/\n{2,}/).map(block => {
-        if (block.trim().startsWith('<h') || block.trim().startsWith('<ul') || block.trim().startsWith('<blockquote')) {
-          return block;
+    // =========================================================================
+    // RFC-4180 Compliant CSV Parser
+    // =========================================================================
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      // Strip UTF-8 BOM if present
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(field);
+            field = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
         }
-        return `<p>${block.replace(/\n/g, '<br/>')}</p>`;
-      }).join('\n');
-      return html;
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+
+      return rows.filter((r) => r.some((cell) => cell.trim() !== ''));
     }
 
-    function updateBadges() {
-      const ankiCount = state.ankiCards.length;
-      const quizCount = state.questions.length;
-      const ankiBadge = $('#anki-badge');
-      const quizBadge = $('#quiz-badge');
-      if (ankiCount > 0) {
-        ankiBadge.textContent = ankiCount;
-        ankiBadge.classList.remove('hidden');
-      } else {
-        ankiBadge.classList.add('hidden');
+    function normalizeQuestionBank(csvText) {
+      const rows = parseCSV(csvText);
+      if (rows.length < 2) {
+        throw new Error('CSV must include a header row and at least one question row.');
       }
-      if (quizCount > 0) {
-        quizBadge.textContent = quizCount;
-        quizBadge.classList.remove('hidden');
-      } else {
-        quizBadge.classList.add('hidden');
-      }
-    }
 
-    function switchTab(tabId) {
-      state.activeTab = tabId;
-      $$('.tab-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === tabId;
-        btn.className = isActive
-          ? 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap bg-indigo-600 text-white shadow-sm'
-          : 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800/60';
-      });
-      $$('.tab-panel').forEach(panel => {
-        panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
-      });
+      const headers = rows[0].map((h) => h.trim().toLowerCase());
+      const col = (name) => headers.indexOf(name);
+
+      const idxStem = col('stem');
+      const idxCorrect = col('correct');
+      const idxOptA = col('option_a');
+      const idxOptB = col('option_b');
+      const idxOptC = col('option_c');
+      const idxOptD = col('option_d');
+      const idxOptE = col('option_e');
+      const idxExp = col('explanation');
+      const idxSubj = col('subject');
+      const idxDiff = col('difficulty');
+      const idxSrc = col('source');
+
+      if (idxStem === -1 || idxCorrect === -1 || idxOptA === -1 || idxOptB === -1) {
+        throw new Error('Missing required columns: stem, option_a, option_b, correct.');
+      }
+
+      const questions = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const stem = (r[idxStem] || '').trim();
+        const correct = (r[idxCorrect] || '').trim().toUpperCase().replace(/[^A-E]/g, '').charAt(0);
+        if (!stem || !correct) continue;
+
+        const options = [];
+        [
+          idxOptA >= 0 ? r[idxOptA] : '',
+          idxOptB >= 0 ? r[idxOptB] : '',
+          idxOptC >= 0 ? r[idxOptC] : '',
+          idxOptD >= 0 ? r[idxOptD] : '',
+          idxOptE >= 0 ? r[idxOptE] : '',
+        ].forEach((val, oi) => {
+          const clean = (val || '').trim();
+          if (clean) options.push({ letter: LETTERS[oi], text: clean });
+        });
+
+        if (options.length < 2) continue;
+
+        questions.push({
+          id: i,
+          stem,
+          options,
+          correct,
+          explanation: idxExp >= 0 ? (r[idxExp] || '').trim() : '',
+          subject: idxSubj >= 0 && (r[idxSubj] || '').trim() ? r[idxSubj].trim() : 'General',
+          difficulty: idxDiff >= 0 && (r[idxDiff] || '').trim() ? r[idxDiff].trim() : '',
+          source: idxSrc >= 0 && (r[idxSrc] || '').trim() ? r[idxSrc].trim() : '',
+        });
+      }
+
+      if (!questions.length) {
+        throw new Error('No valid question rows found. Verify stem, options, and correct (A–E).');
+      }
+      return questions;
     }
 
     // =========================================================================
-    // Tab 1: Upload & Controls
+    // View Switching & Live Header Score Tracker
     // =========================================================================
-    $$('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    function showView(viewId) {
+      ['view-setup', 'view-quiz', 'view-results'].forEach((id) => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
 
-    $('#anki-count').addEventListener('input', (e) => { $('#anki-count-val').textContent = e.target.value; });
-    $('#quiz-count').addEventListener('input', (e) => { $('#quiz-count-val').textContent = e.target.value; });
-    $('#lecture-text').addEventListener('input', (e) => { $('#char-count').textContent = `${e.target.value.length.toLocaleString()} chars`; });
+      const backBtn = $('#btn-back-to-setup');
+      const headerScore = $('#header-score-tracker');
 
-    // Drag & Drop
-    const dropzone = $('#dropzone');
-    const fileInput = $('#file-input');
+      if (viewId === 'view-setup') {
+        backBtn.classList.add('hidden');
+        backBtn.classList.remove('inline-flex');
+        headerScore.classList.add('hidden');
+        headerScore.classList.remove('inline-flex');
+      } else {
+        backBtn.classList.remove('hidden');
+        backBtn.classList.add('inline-flex');
+        if (viewId === 'view-quiz') {
+          headerScore.classList.remove('hidden');
+          headerScore.classList.add('inline-flex');
+          updateScoreDisplays();
+        } else {
+          headerScore.classList.add('hidden');
+          headerScore.classList.remove('inline-flex');
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-    dropzone.addEventListener('click', (e) => {
-      if (e.target.id === 'btn-clear-file') return;
-      fileInput.click();
+    function computeScores() {
+      const total = state.sessionQuestions.length;
+      let answered = 0;
+      let correct = 0;
+      let incorrect = 0;
+      state.sessionQuestions.forEach((q, i) => {
+        const ans = state.answers[i];
+        if (ans) {
+          answered++;
+          if (ans === q.correct) correct++;
+          else incorrect++;
+        }
+      });
+      const pctOfAnswered = answered ? Math.round((correct / answered) * 100) : 0;
+      return { total, answered, correct, incorrect, unanswered: total - answered, pctOfAnswered };
+    }
+
+    function updateScoreDisplays() {
+      const { total, answered, correct, pctOfAnswered } = computeScores();
+      const label = (state.mode === 'tutor' || state.examSubmitted)
+        ? `Score: ${correct}/${answered} (${pctOfAnswered}%)`
+        : `Answered: ${answered}/${total}`;
+      $('#header-score-text').textContent = label;
+      $('#quiz-score-pill').textContent = label;
+    }
+
+    $('#header-home-btn').addEventListener('click', () => showView('view-setup'));
+    $('#btn-back-to-setup').addEventListener('click', () => showView('view-setup'));
+
+    // =========================================================================
+    // Upload, Sample, Template & Session Setup
+    // =========================================================================
+    function loadBankFromText(csvText, label) {
+      try {
+        const parsed = normalizeQuestionBank(csvText);
+        state.allQuestions = parsed;
+
+        const subjects = [...new Set(parsed.map((q) => q.subject))].sort();
+        $('#filter-subject').innerHTML =
+          `<option value="ALL">All Subjects (${subjects.length})</option>` +
+          subjects.map((s) => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join('');
+
+        const diffs = [...new Set(parsed.map((q) => q.difficulty).filter(Boolean))];
+        $('#filter-difficulty').innerHTML =
+          `<option value="ALL">All Difficulties</option>` +
+          diffs.map((d) => `<option value="${escapeAttr(d)}">${escapeHtml(d)}</option>`).join('');
+
+        $('#loaded-bank-text').textContent = `${parsed.length} question${parsed.length === 1 ? '' : 's'} loaded (${label})`;
+        $('#loaded-bank-badge').classList.remove('hidden');
+        $('#setup-panel').classList.remove('hidden');
+
+        updateMatchingCount(true);
+        showToast(`Loaded ${parsed.length} questions from ${label}`, 'success');
+      } catch (err) {
+        showToast(err.message || 'Failed to parse CSV.', 'error');
+      }
+    }
+
+    function getFilteredQuestions() {
+      const subj = $('#filter-subject').value;
+      const diff = $('#filter-difficulty').value;
+      return state.allQuestions.filter((q) => {
+        if (subj !== 'ALL' && q.subject !== subj) return false;
+        if (diff !== 'ALL' && q.difficulty !== diff) return false;
+        return true;
+      });
+    }
+
+    function updateMatchingCount(resetSlider = false) {
+      const matches = getFilteredQuestions().length;
+      $('#matching-count').textContent = matches;
+
+      const slider = $('#filter-count-slider');
+      slider.min = matches > 0 ? 1 : 0;
+      slider.max = Math.max(1, matches);
+      if (resetSlider || parseInt(slider.value, 10) > matches || parseInt(slider.value, 10) === 0) {
+        slider.value = matches;
+      }
+      $('#slider-val-label').textContent = slider.value;
+      $('#slider-max-label').textContent = matches;
+      $('#btn-start-quiz').disabled = matches === 0;
+    }
+
+    $('#filter-subject').addEventListener('change', () => updateMatchingCount(true));
+    $('#filter-difficulty').addEventListener('change', () => updateMatchingCount(true));
+    $('#filter-count-slider').addEventListener('input', (e) => {
+      $('#slider-val-label').textContent = e.target.value;
     });
-    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-indigo-500', 'bg-indigo-500/5'); });
-    dropzone.addEventListener('dragleave', () => { dropzone.classList.remove('border-indigo-500', 'bg-indigo-500/5'); });
+
+    // Mode card styling
+    $$('input[name="quiz-mode"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        $$('.mode-card').forEach((card) => {
+          const checked = card.querySelector('input').checked;
+          card.className = checked
+            ? 'mode-card flex items-start gap-3 p-4 rounded-xl border border-cyan-500/60 bg-cyan-500/10 cursor-pointer transition'
+            : 'mode-card flex items-start gap-3 p-4 rounded-xl border border-slate-700 bg-slate-950/60 hover:border-slate-600 cursor-pointer transition';
+        });
+      });
+    });
+
+    // Dropzone handlers
+    const dropzone = $('#dropzone');
+    const fileInput = $('#csv-file-input');
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('border-cyan-400', 'bg-cyan-500/5');
+    });
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('border-cyan-400', 'bg-cyan-500/5');
+    });
     dropzone.addEventListener('drop', (e) => {
       e.preventDefault();
-      dropzone.classList.remove('border-indigo-500', 'bg-indigo-500/5');
-      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+      dropzone.classList.remove('border-cyan-400', 'bg-cyan-500/5');
+      const file = e.dataTransfer.files?.[0];
+      if (file) readCsvFile(file);
     });
     fileInput.addEventListener('change', (e) => {
-      if (e.target.files.length) handleFile(e.target.files[0]);
+      const file = e.target.files?.[0];
+      if (file) readCsvFile(file);
     });
 
-    function handleFile(file) {
+    function readCsvFile(file) {
       const reader = new FileReader();
-      if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
-        reader.onload = () => {
-          const base64 = reader.result.split(',')[1];
-          state.uploadedFile = { name: file.name, mimeType: 'application/pdf', base64Data: base64 };
-          $('#file-name').textContent = `${file.name} (PDF ready for Gemini)`;
-          $('#file-badge').classList.remove('hidden');
-          showToast(`Loaded PDF: ${file.name}`, 'success');
-        };
-        reader.readAsDataURL(file);
-      } else {
-        reader.onload = () => {
-          state.uploadedFile = { name: file.name, mimeType: 'text/plain', text: reader.result };
-          $('#lecture-text').value = reader.result;
-          $('#char-count').textContent = `${reader.result.length.toLocaleString()} chars`;
-          $('#file-name').textContent = file.name;
-          $('#file-badge').classList.remove('hidden');
-          showToast(`Loaded text file: ${file.name}`, 'success');
-        };
-        reader.readAsText(file);
-      }
+      reader.onload = () => loadBankFromText(String(reader.result || ''), file.name);
+      reader.onerror = () => showToast('Could not read file.', 'error');
+      reader.readAsText(file);
     }
 
-    $('#btn-clear-file').addEventListener('click', (e) => {
-      e.stopPropagation();
-      state.uploadedFile = null;
-      fileInput.value = '';
-      $('#file-badge').classList.add('hidden');
-    });
-
-    // =========================================================================
-    // Sample Lecture Data (Instant Demo)
-    // =========================================================================
     $('#btn-load-sample').addEventListener('click', () => {
-      state.notesMarkdown = `# Antimicrobial Resistance Mechanisms — High-Yield Review
-
-## 1. Beta-Lactam Resistance
-- **Beta-lactamases (ESBLs, AmpC, Carbapenemases):** Hydrolyze the beta-lactam ring before the drug can bind Penicillin-Binding Proteins (PBPs).
-- **Altered PBPs (PBP2a in MRSA):** Encoded by the *mecA* gene on the SCC*mec* cassette. Prevents binding of all beta-lactams **except ceftaroline** (5th-gen cephalosporin).
-- **Porin Loss:** Decreased outer membrane permeability in Gram-negatives (e.g., *Pseudomonas*, *Enterobacter*).
-
-> **Clinical Pearl / Board Context:** Carbapenem-resistant *Enterobacterales* (CRE) often produce KPC (serine carbapenemase) or NDM-1 (metallo-beta-lactamase, requires Zn2+ and is NOT inhibited by avibactam or vaborbactam).
-
-## 2. Glycopeptide Resistance (VRE)
-- **Mechanism:** *vanA* gene cluster substitutes **D-Ala-D-Ala** with **D-Ala-D-Lac** in peptidoglycan precursors.
-- **Result:** Loss of 1 critical hydrogen bond → ~1000-fold reduction in vancomycin binding affinity.
-
-> **Clinical Pearl / Board Context:** First-line options for VRE include **linezolid** (oxazolidinone; watch for thrombocytopenia & serotonin syndrome) or **daptomycin** (avoid in pneumonia because pulmonary surfactant inactivates it).
-
-## 3. Aminoglycoside & Macrolide Resistance
-- **Aminoglycosides:** Bacterial transferase enzymes (acetylation, phosphorylation, adenylation) modify the drug so it cannot bind the 30S ribosomal subunit.
-- **Macrolides / Clindamycin:** Methylation of the 23S rRNA (50S subunit) encoded by the *erm* gene confers inducible resistance (positive **D-test**).`;
-
-      state.ankiCards = [
-        { id: 1, include: true, type: 'Cloze', front: 'MRSA beta-lactam resistance is mediated by {{c1::altered PBP2a}}, encoded by the {{c2::mecA}} gene.', back: 'Only beta-lactam with MRSA activity is ceftaroline.', tags: 'microbiology,mrsa,antibiotics' },
-        { id: 2, include: true, type: 'Basic', front: 'What peptidoglycan precursor substitution mediates vancomycin resistance in VRE?', back: 'D-Ala-D-Ala → D-Ala-D-Lac (mediated by vanA gene; loses 1 hydrogen bond).', tags: 'microbiology,vre,vancomycin' },
-        { id: 3, include: true, type: 'Basic', front: 'Why is daptomycin contraindicated for treating VRE pneumonia?', back: 'It is inactivated by pulmonary surfactant.', tags: 'pharmacology,daptomycin' },
-        { id: 4, include: true, type: 'Cloze', front: 'Inducible clindamycin resistance in S. aureus is caused by {{c1::23S rRNA methylation}} (erm gene) and detected by a positive {{c2::D-test}}.', back: 'Flattening of the clindamycin zone adjacent to erythromycin.', tags: 'microbiology,macrolides' },
-        { id: 5, include: true, type: 'Basic', front: 'Which beta-lactamase inhibitor class does NOT inhibit metallo-beta-lactamases (e.g., NDM-1)?', back: 'Avibactam / vaborbactam / clavulanate (MBLs require zinc ions for catalysis).', tags: 'microbiology,cre' },
-        { id: 6, include: true, type: 'Cloze', front: 'The most common mechanism of aminoglycoside resistance is {{c1::enzymatic modification}} (acetylation, phosphorylation, or adenylation) by bacterial transferases.', back: 'Prevents binding to the 30S ribosomal subunit.', tags: 'pharmacology,aminoglycosides' },
-      ];
-
-      state.questions = [
-        {
-          id: 1,
-          stem: 'A 62-year-old hospitalized man develops fever, hypotension, and purulent sputum 5 days after abdominal surgery. Blood cultures grow Gram-positive cocci in clusters that are catalase-positive and coagulase-positive. Susceptibility testing shows resistance to nafcillin and oxacillin. Which of the following best explains the primary mechanism of resistance in this isolate?',
-          options: [
-            'A. Production of a serine beta-lactamase that hydrolyzes the beta-lactam ring',
-            'B. Substitution of D-Ala-D-Ala with D-Ala-D-Lac in cell wall precursors',
-            'C. Synthesis of an altered penicillin-binding protein (PBP2a) encoded by the mecA gene',
-            'D. Methylation of the 23S rRNA component of the 50S ribosomal subunit',
-            'E. Upregulation of efflux pumps reducing intracellular drug accumulation'
-          ],
-          correct: 'C',
-          explanation: '**Correct (C):** Methicillin-resistant *Staphylococcus aureus* (MRSA) acquires the *mecA* gene, which encodes PBP2a—a transpeptidase with low affinity for nearly all beta-lactams (except ceftaroline).\n\n**Distractors:**\n- **A:** Describes penicillinase (e.g., MSSA resistance to penicillin G), not nafcillin/oxacillin resistance.\n- **B:** Describes vancomycin resistance in VRE (*vanA*).\n- **D:** Describes macrolide/clindamycin resistance (*erm* gene).\n- **E:** Common for tetracyclines/fluoroquinolones, not primary MRSA resistance.'
-        },
-        {
-          id: 2,
-          stem: 'A 71-year-old woman with a history of chronic indwelling Foley catheter develops urosepsis. Urine and blood cultures grow vancomycin-resistant *Enterococcus faecium* (VRE). Which of the following is a critical limitation if daptomycin is considered for a patient with concurrent pneumonia?',
-          options: [
-            'A. Rapid hydrolysis by renal dehydropeptidase-1',
-            'B. Inactivation by pulmonary surfactant',
-            'C. Severe risk of serotonin syndrome',
-            'D. Poor penetration across the blood-brain barrier',
-            'E. Irreversible binding to the 30S ribosomal subunit'
-          ],
-          correct: 'B',
-          explanation: '**Correct (B):** Daptomycin is inactivated by pulmonary surfactant and therefore should never be used to treat pneumonia. Linezolid is preferred for VRE pneumonia.\n\n**Distractors:**\n- **A:** Applies to imipenem (paired with cilastatin).\n- **C:** Applies to linezolid (weak MAO inhibitor).\n- **D:** True for some drugs, but surfactant inactivation is the specific pulmonary limitation.\n- **E:** Describes aminoglycosides.'
-        },
-        {
-          id: 3,
-          stem: 'A clinical microbiology lab performs disk diffusion testing on a *S. aureus* isolate from a skin abscess. Placing an erythromycin disk adjacent to a clindamycin disk results in a D-shaped flattening of the clindamycin zone of inhibition. What genetic mechanism underlies this finding?',
-          options: [
-            'A. Enzymatic acetylation of the drug',
-            'B. Mutation in DNA gyrase (gyrA)',
-            'C. Acquisition of the erm gene leading to 23S rRNA methylation',
-            'D. Expression of the vanA operon',
-            'E. Outer membrane porin deletion'
-          ],
-          correct: 'C',
-          explanation: '**Correct (C):** A positive **D-test** indicates inducible clindamycin resistance mediated by the *erm* gene (methylation of the 23S rRNA on the 50S ribosomal subunit).\n\n**Distractors:**\n- **A:** Aminoglycoside resistance.\n- **B:** Fluoroquinolone resistance.\n- **D:** Vancomycin resistance (VRE).\n- **E:** Gram-negative resistance to beta-lactams/carbapenems.'
-        }
-      ];
-
-      $('#lecture-text').value = '[Sample Lecture Loaded: Antimicrobial Resistance Mechanisms — Click "Generate" to run Gemini on your own notes, or explore Tabs 2, 3, and 4 immediately.]';
-      $('#char-count').textContent = `${$('#lecture-text').value.length} chars`;
-      renderNotes();
-      renderAnkiTable();
-      resetQuizState();
-      renderQuiz();
-      updateBadges();
-      showToast('Loaded Sample Lecture (Antimicrobial Resistance)! Check Tabs 2–4.', 'success');
-      switchTab('notes');
+      loadBankFromText(SAMPLE_CSV, 'Sample QBank');
     });
 
-    // =========================================================================
-    // Gemini API Integration
-    // =========================================================================
-    async function callGeminiWithRetry(payload, maxRetries = 3) {
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-      let delay = 1000;
-      for (let i = 0; i <= maxRetries; i++) {
-        try {
-          const resp = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!resp.ok) {
-            if (resp.status === 429 && i < maxRetries) {
-              await new Promise(r => setTimeout(r, delay));
-              delay *= 2;
-              continue;
-            }
-            const errText = await resp.text();
-            throw new Error(`API Error (${resp.status}): ${errText}`);
-          }
-          return await resp.json();
-        } catch (err) {
-          if (i === maxRetries) throw err;
-          await new Promise(r => setTimeout(r, delay));
-          delay *= 2;
-        }
-      }
-    }
-
-    $('#btn-generate').addEventListener('click', async () => {
-      const text = $('#lecture-text').value.trim();
-      const hasPdf = state.uploadedFile && state.uploadedFile.mimeType === 'application/pdf';
-      if (!text && !hasPdf) {
-        showToast('Please paste lecture notes, drop a file, or click Load Sample Lecture.', 'warn');
-        return;
-      }
-
-      const focus = $('#study-focus').value.trim() || 'General Medicine';
-      const ankiCount = parseInt($('#anki-count').value, 10);
-      const quizCount = parseInt($('#quiz-count').value, 10);
-      const sourceMode = document.querySelector('input[name="source-mode"]:checked').value;
-
-      const btn = $('#btn-generate');
-      const statusEl = $('#gen-status');
-      btn.disabled = true;
-      $('#gen-btn-text').textContent = 'Generating with Gemini...';
-      statusEl.classList.remove('hidden');
-      statusEl.textContent = 'Analyzing lecture material and forging Notes, Anki Cards, and USMLE Vignettes...';
-
-      const sourceInstruction = sourceMode === 'blend_board'
-        ? 'Blend the uploaded lecture material with classic high-yield USMLE Step 1/2 clinical associations and board-style pearls.'
-        : 'Base the practice questions and flashcards strictly on the concepts and facts contained in the uploaded lecture material.';
-
-      const promptText = `You are an expert medical school educator and USMLE question writer.
-Study Focus / System: ${focus}
-Mode: ${sourceInstruction}
-
-Generate a complete study bundle containing:
-1. "notesMarkdown": Clean, well-structured high-yield Markdown study notes. Use # / ## headings, bullet lists, and put supplemental clinical pearls in blockquote callouts starting with "> **Clinical Pearl / Board Context:** ".
-2. "ankiCards": Exactly ${ankiCount} atomic, high-yield flashcards (mix of "Basic" and "Cloze" using {{c1::...}} syntax).
-3. "questions": Exactly ${quizCount} USMLE-style clinical vignette multiple-choice questions with 5 options labeled "A. ..." through "E. ...", the single correct letter ("A"-"E"), and a detailed explanation covering why the correct choice is right AND why each distractor is wrong.`;
-
-      const userParts = [{ text: promptText }];
-      if (hasPdf) {
-        userParts.push({ inlineData: { mimeType: 'application/pdf', data: state.uploadedFile.base64Data } });
-      }
-      if (text) {
-        userParts.push({ text: `\n\n--- LECTURE MATERIAL ---\n${text}` });
-      }
-
-      const payload = {
-        contents: [{ role: 'user', parts: userParts }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              notesMarkdown: { type: 'STRING' },
-              ankiCards: {
-                type: 'ARRAY',
-                items: {
-                  type: 'OBJECT',
-                  properties: {
-                    type: { type: 'STRING', enum: ['Basic', 'Cloze'] },
-                    front: { type: 'STRING' },
-                    back: { type: 'STRING' },
-                    tags: { type: 'STRING' }
-                  },
-                  required: ['type', 'front', 'back', 'tags']
-                }
-              },
-              questions: {
-                type: 'ARRAY',
-                items: {
-                  type: 'OBJECT',
-                  properties: {
-                    stem: { type: 'STRING' },
-                    options: { type: 'ARRAY', items: { type: 'STRING' } },
-                    correct: { type: 'STRING', enum: ['A', 'B', 'C', 'D', 'E'] },
-                    explanation: { type: 'STRING' }
-                  },
-                  required: ['stem', 'options', 'correct', 'explanation']
-                }
-              }
-            },
-            required: ['notesMarkdown', 'ankiCards', 'questions']
-          }
-        }
-      };
-
-      try {
-        const result = await callGeminiWithRetry(payload);
-        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawJson) throw new Error('Empty response from Gemini API.');
-        const data = JSON.parse(rawJson);
-
-        state.notesMarkdown = data.notesMarkdown || '';
-        state.ankiCards = (data.ankiCards || []).map((c, idx) => ({
-          id: Date.now() + idx,
-          include: true,
-          type: c.type === 'Cloze' ? 'Cloze' : 'Basic',
-          front: c.front || '',
-          back: c.back || '',
-          tags: (c.tags || '').replace(/\s+/g, '_')
-        }));
-        state.questions = (data.questions || []).map((q, idx) => ({
-          id: Date.now() + idx,
-          stem: q.stem || '',
-          options: q.options || [],
-          correct: q.correct || 'A',
-          explanation: q.explanation || ''
-        }));
-
-        renderNotes();
-        renderAnkiTable();
-        resetQuizState();
-        renderQuiz();
-        updateBadges();
-        showToast(`Generated ${state.ankiCards.length} Anki cards & ${state.questions.length} USMLE questions!`, 'success');
-        switchTab('notes');
-      } catch (err) {
-        console.error(err);
-        showToast(err.message || 'Generation failed. Try Load Sample Lecture to test UI.', 'error');
-      } finally {
-        btn.disabled = false;
-        $('#gen-btn-text').textContent = 'Generate Study Suite with Gemini';
-        statusEl.classList.add('hidden');
-      }
-    });
-
-    // =========================================================================
-    // Tab 2: Notes Renderer & Export
-    // =========================================================================
-    function renderNotes() {
-      const container = $('#notes-container');
-      if (!state.notesMarkdown) {
-        container.innerHTML = `<div class="text-center text-slate-500 py-16"><p class="text-sm">No study notes generated yet.</p></div>`;
-        return;
-      }
-      container.innerHTML = simpleMarkdownToHtml(state.notesMarkdown);
-    }
-
-    $('#btn-download-md').addEventListener('click', () => {
-      if (!state.notesMarkdown) { showToast('No notes to download.', 'warn'); return; }
-      const blob = new Blob([state.notesMarkdown], { type: 'text/markdown;charset=utf-8' });
+    $('#btn-download-template').addEventListener('click', () => {
+      const blob = new Blob([SAMPLE_CSV], { type: 'text/csv;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `medforge_notes_${Date.now()}.md`;
+      a.download = 'wilson_qbank_template.csv';
       a.click();
       URL.revokeObjectURL(url);
+      showToast('Downloaded wilson_qbank_template.csv', 'success');
     });
 
     // =========================================================================
-    // Tab 3: Anki Deck Builder
+    // Start Quiz Session
     // =========================================================================
-    function renderAnkiTable() {
-      const tbody = $('#anki-tbody');
-      if (!state.ankiCards.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-slate-500 py-14">No flashcards yet. Generate a study suite or click <strong>+ Add Card</strong>.</td></tr>`;
-        return;
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
       }
-      tbody.innerHTML = state.ankiCards.map((card, i) => `
-        <tr class="hover:bg-slate-800/40 transition align-top" data-idx="${i}">
-          <td class="py-3 px-3 text-center">
-            <input type="checkbox" ${card.include ? 'checked' : ''} class="anki-chk accent-indigo-500 mt-1 cursor-pointer" data-idx="${i}" />
-          </td>
-          <td class="py-3 px-3">
-            <select class="anki-type bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none focus:border-indigo-500" data-idx="${i}">
-              <option value="Basic" ${card.type === 'Basic' ? 'selected' : ''}>Basic</option>
-              <option value="Cloze" ${card.type === 'Cloze' ? 'selected' : ''}>Cloze</option>
-            </select>
-          </td>
-          <td class="py-3 px-3">
-            <textarea rows="2" class="anki-front w-full bg-slate-950/70 border border-slate-800 focus:border-indigo-500 rounded-lg p-2 text-xs text-slate-100 outline-none font-mono leading-relaxed" data-idx="${i}">${escapeHtml(card.front)}</textarea>
-          </td>
-          <td class="py-3 px-3">
-            <textarea rows="2" class="anki-back w-full bg-slate-950/70 border border-slate-800 focus:border-indigo-500 rounded-lg p-2 text-xs text-slate-300 outline-none leading-relaxed" data-idx="${i}">${escapeHtml(card.back)}</textarea>
-          </td>
-          <td class="py-3 px-3">
-            <input type="text" value="${escapeHtml(card.tags)}" class="anki-tags w-full bg-slate-950/70 border border-slate-800 focus:border-indigo-500 rounded-lg px-2 py-1.5 text-xs text-indigo-300 outline-none font-mono" data-idx="${i}" />
-          </td>
-          <td class="py-3 px-3 text-center">
-            <button class="anki-del text-slate-500 hover:text-rose-400 p-1 rounded transition" data-idx="${i}" title="Delete card">&times;</button>
-          </td>
-        </tr>
-      `).join('');
-
-      tbody.querySelectorAll('.anki-chk').forEach(el => el.addEventListener('change', e => { state.ankiCards[e.target.dataset.idx].include = e.target.checked; }));
-      tbody.querySelectorAll('.anki-type').forEach(el => el.addEventListener('change', e => { state.ankiCards[e.target.dataset.idx].type = e.target.value; }));
-      tbody.querySelectorAll('.anki-front').forEach(el => el.addEventListener('input', e => { state.ankiCards[e.target.dataset.idx].front = e.target.value; }));
-      tbody.querySelectorAll('.anki-back').forEach(el => el.addEventListener('input', e => { state.ankiCards[e.target.dataset.idx].back = e.target.value; }));
-      tbody.querySelectorAll('.anki-tags').forEach(el => el.addEventListener('input', e => { state.ankiCards[e.target.dataset.idx].tags = e.target.value; }));
-      tbody.querySelectorAll('.anki-del').forEach(el => el.addEventListener('click', e => {
-        state.ankiCards.splice(Number(e.target.dataset.idx), 1);
-        renderAnkiTable();
-        updateBadges();
-      }));
+      return copy;
     }
 
-    $('#anki-select-all').addEventListener('change', (e) => {
-      state.ankiCards.forEach(c => c.include = e.target.checked);
-      renderAnkiTable();
-    });
-
-    $('#btn-add-card').addEventListener('click', () => {
-      state.ankiCards.push({ id: Date.now(), include: true, type: 'Basic', front: '', back: '', tags: 'medforge' });
-      renderAnkiTable();
-      updateBadges();
-    });
-
-    $('#btn-export-csv').addEventListener('click', () => {
-      const selected = state.ankiCards.filter(c => c.include && c.front.trim());
-      if (!selected.length) { showToast('No selected cards to export.', 'warn'); return; }
-      const csvEscape = (s) => `"${String(s ?? '').replace(/"/g, '""')}"`;
-      const rows = selected.map(c => [csvEscape(c.front), csvEscape(c.back), csvEscape(c.tags)].join(','));
-      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `medforge_anki_${Date.now()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast(`Exported ${selected.length} cards to .csv!`, 'success');
-    });
-
-    $('#btn-push-anki').addEventListener('click', async () => {
-      const selected = state.ankiCards.filter(c => c.include && c.front.trim());
-      const banner = $('#anki-status-banner');
-      if (!selected.length) { showToast('No selected cards to push.', 'warn'); return; }
-
-      banner.classList.remove('hidden');
-      banner.className = 'rounded-xl p-3 text-xs border bg-slate-900 border-slate-700 text-slate-300';
-      banner.textContent = 'Connecting to AnkiConnect at http://127.0.0.1:8765...';
-
-      const notes = selected.map(c => ({
-        deckName: 'Default',
-        modelName: c.type === 'Cloze' ? 'Cloze' : 'Basic',
-        fields: c.type === 'Cloze' ? { Text: c.front, Extra: c.back } : { Front: c.front, Back: c.back },
-        options: { allowDuplicate: false },
-        tags: c.tags.split(',').map(t => t.trim().replace(/\s+/g, '_')).filter(Boolean)
-      }));
-
-      try {
-        const resp = await fetch('http://127.0.0.1:8765', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'addNotes', version: 6, params: { notes } })
-        });
-        const data = await resp.json();
-        if (data.error) throw new Error(data.error);
-        const added = (data.result || []).filter(Boolean).length;
-        banner.className = 'rounded-xl p-3 text-xs border bg-emerald-950/60 border-emerald-500/40 text-emerald-200';
-        banner.textContent = `Success! Added ${added} of ${selected.length} cards to your "Default" deck via AnkiConnect.`;
-      } catch (err) {
-        banner.className = 'rounded-xl p-3 text-xs border bg-amber-950/60 border-amber-500/40 text-amber-200';
-        banner.innerHTML = `Could not reach AnkiConnect on <code>localhost:8765</code> (likely not running or blocked by browser CORS). Use <strong>Export Selected (.csv)</strong> for instant import, or add this origin to AnkiConnect's <code>webCorsOriginList</code>.`;
-      }
-    });
-
-    // =========================================================================
-    // Tab 4: USMLE-Style Quiz Engine
-    // =========================================================================
-    function resetQuizState() {
-      state.quiz.activeIndices = state.questions.map((_, i) => i);
-      state.quiz.currentPos = 0;
-      state.quiz.answers = {};
-      state.quiz.strikethroughs = {};
-      state.quiz.examSubmitted = false;
+    function startSession(questionsList, mode) {
+      state.sessionQuestions = questionsList;
+      state.mode = mode;
+      state.examSubmitted = false;
+      state.currentIndex = 0;
+      state.answers = {};
+      state.flagged = new Set();
+      state.strikethroughs = {};
+      renderQuiz();
+      showView('view-quiz');
     }
 
-    $('#mode-instant').addEventListener('click', () => {
-      state.quiz.mode = 'instant';
-      $('#mode-instant').className = 'px-2.5 py-1 rounded-md font-medium bg-indigo-600 text-white transition';
-      $('#mode-exam').className = 'px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition';
-      renderQuiz();
+    $('#btn-start-quiz').addEventListener('click', () => {
+      let pool = getFilteredQuestions();
+      if (!pool.length) return;
+      if ($('#opt-shuffle').checked) pool = shuffleArray(pool);
+      const count = Math.max(1, Math.min(pool.length, parseInt($('#filter-count-slider').value, 10) || pool.length));
+      const mode = document.querySelector('input[name="quiz-mode"]:checked').value;
+      startSession(pool.slice(0, count), mode);
     });
 
-    $('#mode-exam').addEventListener('click', () => {
-      state.quiz.mode = 'exam';
-      $('#mode-exam').className = 'px-2.5 py-1 rounded-md font-medium bg-indigo-600 text-white transition';
-      $('#mode-instant').className = 'px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-white transition';
-      renderQuiz();
-    });
-
-    $('#btn-submit-exam').addEventListener('click', () => {
-      state.quiz.examSubmitted = true;
-      renderQuiz();
-      showToast('Exam submitted! Review your explanations below.', 'success');
-    });
-
-    $('#btn-retry-incorrect').addEventListener('click', () => {
-      const wrong = state.questions
-        .map((q, i) => ({ q, i }))
-        .filter(({ q, i }) => state.quiz.answers[i] && state.quiz.answers[i] !== q.correct)
-        .map(({ i }) => i);
-      if (!wrong.length) { showToast('No incorrect questions to retry!', 'success'); return; }
-      state.quiz.activeIndices = wrong;
-      state.quiz.currentPos = 0;
-      state.quiz.examSubmitted = false;
-      wrong.forEach(idx => {
-        delete state.quiz.answers[idx];
-        delete state.quiz.strikethroughs[idx];
-      });
-      renderQuiz();
-      showToast(`Retrying ${wrong.length} incorrect question(s).`, 'info');
-    });
-
+    // =========================================================================
+    // Quiz Runner Rendering
+    // =========================================================================
     function renderQuiz() {
-      const navWrapper = $('#quiz-nav-wrapper');
-      const cardEl = $('#quiz-card');
-      const active = state.quiz.activeIndices;
+      const total = state.sessionQuestions.length;
+      if (!total) return;
 
-      if (!active.length || !state.questions.length) {
-        navWrapper.classList.add('hidden');
-        cardEl.innerHTML = `<div class="text-center text-slate-500 py-16"><p class="text-sm">No quiz questions generated yet. Upload a lecture or click <strong>Load Sample Lecture</strong> in Tab 1.</p></div>`;
-        $('#quiz-score').textContent = '0';
-        $('#quiz-total').textContent = '0';
-        return;
+      const idx = state.currentIndex;
+      const q = state.sessionQuestions[idx];
+      const userAnswer = state.answers[idx];
+      const isFlagged = state.flagged.has(idx);
+      const strikes = state.strikethroughs[idx] || new Set();
+      const showFeedback = (state.mode === 'tutor' && Boolean(userAnswer)) || state.examSubmitted;
+
+      $('#quiz-q-counter').textContent = `Question ${idx + 1} of ${total}`;
+      $('#quiz-subject-badge').textContent = q.subject || 'General';
+
+      const diffBadge = $('#quiz-difficulty-badge');
+      if (q.difficulty) {
+        diffBadge.textContent = q.difficulty;
+        diffBadge.classList.remove('hidden');
+      } else {
+        diffBadge.classList.add('hidden');
       }
 
-      navWrapper.classList.remove('hidden');
-      const qIdx = active[state.quiz.currentPos];
-      const q = state.questions[qIdx];
-      const selectedLetter = state.quiz.answers[qIdx];
-      const showFeedback = (state.quiz.mode === 'instant' && Boolean(selectedLetter)) || state.quiz.examSubmitted;
-      const strikes = state.quiz.strikethroughs[qIdx] || new Set();
+      const srcBadge = $('#quiz-source-badge');
+      if (q.source) {
+        srcBadge.textContent = q.source;
+        srcBadge.classList.remove('hidden');
+      } else {
+        srcBadge.classList.add('hidden');
+      }
 
-      // Score calculation
-      let answeredCount = 0;
-      let correctCount = 0;
-      let incorrectCount = 0;
-      active.forEach(idx => {
-        const ans = state.quiz.answers[idx];
+      updateScoreDisplays();
+
+      // Flag button state
+      const flagBtn = $('#btn-flag-question');
+      if (isFlagged) {
+        flagBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition bg-amber-500/15 border-amber-500/50 text-amber-300';
+        $('#flag-btn-label').textContent = 'Flagged';
+      } else {
+        flagBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition bg-slate-950 border-slate-700 text-slate-300 hover:border-amber-500/60 hover:text-amber-300';
+        $('#flag-btn-label').textContent = 'Flag';
+      }
+
+      // Progress bar
+      const { answered } = computeScores();
+      $('#quiz-progress-bar').style.width = `${Math.round((answered / total) * 100)}%`;
+
+      // Navigator Pills
+      $('#quiz-pills').innerHTML = state.sessionQuestions.map((item, i) => {
+        const ans = state.answers[i];
+        const flagged = state.flagged.has(i);
+        const current = i === idx;
+        let cls = 'bg-slate-800/90 border-slate-700 text-slate-300 hover:border-slate-500';
         if (ans) {
-          answeredCount++;
-          if (ans === state.questions[idx].correct) correctCount++;
-          else incorrectCount++;
-        }
-      });
-      $('#quiz-score').textContent = correctCount;
-      $('#quiz-total').textContent = active.length;
-      $('#quiz-progress-bar').style.width = `${Math.round((answeredCount / active.length) * 100)}%`;
-
-      // Submit / Retry buttons
-      $('#btn-submit-exam').classList.toggle('hidden', !(state.quiz.mode === 'exam' && !state.quiz.examSubmitted));
-      $('#btn-retry-incorrect').classList.toggle('hidden', !(incorrectCount > 0 && (state.quiz.mode === 'instant' || state.quiz.examSubmitted)));
-
-      // Pills
-      $('#quiz-pills').innerHTML = active.map((idx, pos) => {
-        const ans = state.quiz.answers[idx];
-        const isCurrent = pos === state.quiz.currentPos;
-        let style = 'bg-slate-800 border-slate-700 text-slate-300';
-        if (ans) {
-          if (state.quiz.mode === 'instant' || state.quiz.examSubmitted) {
-            style = ans === state.questions[idx].correct
+          if (state.mode === 'tutor' || state.examSubmitted) {
+            cls = ans === item.correct
               ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
               : 'bg-rose-500/20 border-rose-500/50 text-rose-300';
           } else {
-            style = 'bg-indigo-500/20 border-indigo-500/50 text-indigo-300';
+            cls = 'bg-cyan-500/20 border-cyan-500/50 text-cyan-200';
           }
         }
-        return `<button class="quiz-pill w-8 h-8 rounded-lg border text-xs font-mono font-semibold transition ${style} ${isCurrent ? 'ring-2 ring-indigo-400' : ''}" data-pos="${pos}">${pos + 1}</button>`;
+        return `<button type="button" class="nav-pill relative w-8 h-8 rounded-lg border text-xs font-mono font-semibold transition ${cls} ${current ? 'ring-2 ring-cyan-400' : ''}" data-idx="${i}">
+          ${i + 1}
+          ${flagged ? '<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-slate-950"></span>' : ''}
+        </button>`;
       }).join('');
 
-      $$('.quiz-pill').forEach(btn => btn.addEventListener('click', (e) => {
-        state.quiz.currentPos = Number(e.target.dataset.pos);
-        renderQuiz();
-      }));
+      $$('.nav-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.currentIndex = Number(btn.dataset.idx);
+          renderQuiz();
+        });
+      });
 
-      // Render Question
-      const letters = ['A', 'B', 'C', 'D', 'E'];
-      const optionsHtml = q.options.map((opt, oi) => {
-        const letter = letters[oi] || opt[0];
-        const isSelected = selectedLetter === letter;
-        const isCorrect = letter === q.correct;
-        const isStruck = strikes.has(letter);
+      // Stem
+      $('#quiz-stem').textContent = q.stem;
 
-        let optStyle = 'bg-slate-950/60 border-slate-800 hover:border-slate-600 text-slate-200';
+      // Options
+      $('#quiz-options').innerHTML = q.options.map((opt) => {
+        const isSelected = userAnswer === opt.letter;
+        const isCorrect = opt.letter === q.correct;
+        const isStruck = strikes.has(opt.letter);
+
+        let rowCls = 'bg-slate-950/70 border-slate-800 hover:border-slate-600 text-slate-200';
+        let letterCls = 'bg-slate-800 text-slate-300 border-slate-700';
+
         if (showFeedback) {
-          if (isCorrect) optStyle = 'bg-emerald-500/15 border-emerald-500/60 text-emerald-100';
-          else if (isSelected && !isCorrect) optStyle = 'bg-rose-500/15 border-rose-500/60 text-rose-100';
-          else optStyle = 'bg-slate-950/40 border-slate-800/70 text-slate-400';
+          if (isCorrect) {
+            rowCls = 'bg-emerald-500/15 border-emerald-500/60 text-emerald-50';
+            letterCls = 'bg-emerald-500/30 text-emerald-200 border-emerald-400/60';
+          } else if (isSelected && !isCorrect) {
+            rowCls = 'bg-rose-500/15 border-rose-500/60 text-rose-50';
+            letterCls = 'bg-rose-500/30 text-rose-200 border-rose-400/60';
+          } else {
+            rowCls = 'bg-slate-950/40 border-slate-800/70 text-slate-400';
+          }
         } else if (isSelected) {
-          optStyle = 'bg-indigo-500/15 border-indigo-500 text-white';
+          rowCls = 'bg-cyan-500/15 border-cyan-400/80 text-white';
+          letterCls = 'bg-cyan-500/30 text-cyan-200 border-cyan-400/60';
         }
 
         return `
-          <div class="quiz-opt-row flex items-center gap-2 p-3.5 rounded-xl border cursor-pointer transition select-none ${optStyle}" data-letter="${letter}">
-            <div class="flex-1 text-sm leading-snug ${isStruck ? 'line-through opacity-45' : ''}">${escapeHtml(opt)}</div>
-            <button type="button" class="strike-btn shrink-0 w-7 h-7 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-slate-200 flex items-center justify-center text-xs font-mono transition" data-letter="${letter}" title="Eliminate option">×</button>
+          <div class="quiz-option flex items-center gap-3 p-3.5 sm:p-4 rounded-xl border cursor-pointer transition select-none ${rowCls} ${isStruck ? 'option-struck' : ''}" data-letter="${opt.letter}">
+            <span class="shrink-0 w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-mono font-bold ${letterCls}">${opt.letter}</span>
+            <span class="option-text flex-1 text-sm sm:text-[15px] leading-snug">${escapeHtml(opt.text)}</span>
+            <button type="button" class="strike-btn shrink-0 w-7 h-7 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-slate-200 flex items-center justify-center text-sm font-mono transition" data-letter="${opt.letter}" title="Cross out distractor">&times;</button>
           </div>
         `;
       }).join('');
 
-      cardEl.innerHTML = `
-        <div class="space-y-6">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-            <span class="text-xs font-mono uppercase tracking-wider text-indigo-400">Question ${state.quiz.currentPos + 1} of ${active.length}</span>
-            ${showFeedback ? (selectedLetter === q.correct
-              ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Correct</span>`
-              : `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/30">Incorrect — Answer: ${q.correct}</span>`) : ''}
-          </div>
-
-          <p class="text-[15px] leading-relaxed text-slate-100 font-normal">${escapeHtml(q.stem)}</p>
-
-          <div class="space-y-2.5">
-            ${optionsHtml}
-          </div>
-
-          ${showFeedback ? `
-            <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-5 markdown-body fade-in">
-              <h3 class="!mt-0 text-indigo-300 text-sm uppercase tracking-wider">Explanation &amp; Distractor Rationale</h3>
-              ${simpleMarkdownToHtml(q.explanation)}
-            </div>
-          ` : ''}
-
-          <div class="flex items-center justify-between pt-3 border-t border-slate-800">
-            <button id="quiz-prev" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 disabled:opacity-40 transition" ${state.quiz.currentPos === 0 ? 'disabled' : ''}>← Previous</button>
-            <button id="quiz-next" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white disabled:opacity-40 transition" ${state.quiz.currentPos === active.length - 1 ? 'disabled' : ''}>Next →</button>
-          </div>
-        </div>
-      `;
-
-      // Option click & right-click strikethrough
-      cardEl.querySelectorAll('.quiz-opt-row').forEach(row => {
+      $$('.quiz-option').forEach((row) => {
         row.addEventListener('click', (e) => {
-          if (e.target.classList.contains('strike-btn')) return;
-          if (state.quiz.examSubmitted) return;
-          state.quiz.answers[qIdx] = row.dataset.letter;
-          renderQuiz();
+          if (e.target.closest('.strike-btn')) return;
+          if (state.examSubmitted) return;
+          selectAnswer(row.dataset.letter);
         });
         row.addEventListener('contextmenu', (e) => {
           e.preventDefault();
-          toggleStrike(qIdx, row.dataset.letter);
+          toggleStrike(row.dataset.letter);
         });
       });
 
-      cardEl.querySelectorAll('.strike-btn').forEach(btn => {
+      $$('.strike-btn').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          toggleStrike(qIdx, btn.dataset.letter);
+          toggleStrike(btn.dataset.letter);
         });
       });
 
-      $('#quiz-prev').addEventListener('click', () => {
-        if (state.quiz.currentPos > 0) { state.quiz.currentPos--; renderQuiz(); }
-      });
-      $('#quiz-next').addEventListener('click', () => {
-        if (state.quiz.currentPos < active.length - 1) { state.quiz.currentPos++; renderQuiz(); }
-      });
+      // Explanation panel
+      const expPanel = $('#quiz-explanation-panel');
+      if (showFeedback) {
+        expPanel.classList.remove('hidden');
+        const verdict = $('#quiz-verdict-badge');
+        if (userAnswer === q.correct) {
+          verdict.textContent = 'Correct';
+          verdict.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35';
+        } else if (!userAnswer) {
+          verdict.textContent = `Unanswered — Answer: ${q.correct}`;
+          verdict.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700';
+        } else {
+          verdict.textContent = `Incorrect — Answer: ${q.correct}`;
+          verdict.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/35';
+        }
+        $('#quiz-explanation-text').textContent = q.explanation || 'No explanation provided in CSV.';
+      } else {
+        expPanel.classList.add('hidden');
+      }
+
+      $('#btn-prev').disabled = idx === 0;
+      $('#btn-next').disabled = idx === total - 1;
+      $('#btn-submit-quiz').textContent = state.examSubmitted ? 'View Results' : 'Submit Quiz';
     }
 
-    function toggleStrike(qIdx, letter) {
-      if (!state.quiz.strikethroughs[qIdx]) state.quiz.strikethroughs[qIdx] = new Set();
-      const s = state.quiz.strikethroughs[qIdx];
-      if (s.has(letter)) s.delete(letter);
-      else s.add(letter);
+    function selectAnswer(letter) {
+      const idx = state.currentIndex;
+      const q = state.sessionQuestions[idx];
+      if (!q.options.some((o) => o.letter === letter)) return;
+      state.answers[idx] = letter;
       renderQuiz();
     }
+
+    function toggleStrike(letter) {
+      const idx = state.currentIndex;
+      if (!state.strikethroughs[idx]) state.strikethroughs[idx] = new Set();
+      const set = state.strikethroughs[idx];
+      if (set.has(letter)) set.delete(letter);
+      else set.add(letter);
+      renderQuiz();
+    }
+
+    function toggleFlag() {
+      const idx = state.currentIndex;
+      if (state.flagged.has(idx)) state.flagged.delete(idx);
+      else state.flagged.add(idx);
+      renderQuiz();
+    }
+
+    function submitQuiz() {
+      state.examSubmitted = true;
+      renderResults();
+      showView('view-results');
+    }
+
+    $('#btn-flag-question').addEventListener('click', toggleFlag);
+    $('#btn-prev').addEventListener('click', () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuiz();
+      }
+    });
+    $('#btn-next').addEventListener('click', () => {
+      if (state.currentIndex < state.sessionQuestions.length - 1) {
+        state.currentIndex++;
+        renderQuiz();
+      }
+    });
+    $('#btn-submit-quiz').addEventListener('click', submitQuiz);
+
+    // Keyboard Shortcuts: A-E select, Left/Right navigate, F flag, Enter next/submit
+    document.addEventListener('keydown', (e) => {
+      if ($('#view-quiz').classList.contains('hidden')) return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      const key = e.key.toUpperCase();
+      if (LETTERS.includes(key) && !state.examSubmitted) {
+        selectAnswer(key);
+      } else if (e.key === 'ArrowRight') {
+        if (state.currentIndex < state.sessionQuestions.length - 1) {
+          state.currentIndex++;
+          renderQuiz();
+        }
+      } else if (e.key === 'ArrowLeft') {
+        if (state.currentIndex > 0) {
+          state.currentIndex--;
+          renderQuiz();
+        }
+      } else if (key === 'F') {
+        toggleFlag();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (state.currentIndex < state.sessionQuestions.length - 1) {
+          state.currentIndex++;
+          renderQuiz();
+        } else {
+          submitQuiz();
+        }
+      }
+    });
+
+    // =========================================================================
+    // Results & Breakdown Rendering
+    // =========================================================================
+    function renderResults() {
+      const { total, correct, incorrect, unanswered } = computeScores();
+      const pct = total ? Math.round((correct / total) * 100) : 0;
+
+      $('#res-percent').textContent = `${pct}%`;
+      $('#res-summary-line').textContent = `You answered ${correct} of ${total} questions correctly.`;
+      $('#res-correct').textContent = correct;
+      $('#res-incorrect').textContent = incorrect;
+      $('#res-unanswered').textContent = unanswered;
+
+      const missedCount = incorrect + unanswered;
+      $('#res-missed-count').textContent = missedCount;
+      $('#btn-retry-incorrect').disabled = missedCount === 0;
+
+      // Subject accuracy bars
+      const bySubject = {};
+      state.sessionQuestions.forEach((q, i) => {
+        const subj = q.subject || 'General';
+        if (!bySubject[subj]) bySubject[subj] = { total: 0, correct: 0 };
+        bySubject[subj].total++;
+        if (state.answers[i] === q.correct) bySubject[subj].correct++;
+      });
+
+      $('#res-subject-bars').innerHTML = Object.entries(bySubject)
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([subj, stats]) => {
+          const spct = stats.total ? Math.round((stats.correct / stats.total) * 100) : 0;
+          const barColor = spct >= 75
+            ? 'from-emerald-400 to-cyan-400'
+            : spct >= 50
+            ? 'from-amber-400 to-orange-400'
+            : 'from-rose-500 to-pink-500';
+          return `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-sm">
+                <span class="font-medium text-slate-200">${escapeHtml(subj)}</span>
+                <span class="font-mono text-xs text-slate-400">${stats.correct}/${stats.total} &bull; <strong class="text-slate-100">${spct}%</strong></span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r ${barColor} rounded-full transition-all duration-500" style="width: ${spct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      // Full expandable question review list
+      $('#res-review-list').innerHTML = state.sessionQuestions.map((q, i) => {
+        const ans = state.answers[i];
+        const isCorrect = ans === q.correct;
+        const badgeCls = !ans
+          ? 'bg-slate-800 text-slate-300 border-slate-700'
+          : isCorrect
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+          : 'bg-rose-500/15 text-rose-300 border-rose-500/35';
+        const statusText = !ans ? 'Skipped' : isCorrect ? 'Correct' : `Wrong (${ans})`;
+        const correctOpt = q.options.find((o) => o.letter === q.correct);
+        const shortStem = q.stem.length > 140 ? q.stem.slice(0, 140) + '…' : q.stem;
+
+        return `
+          <details class="group bg-slate-950/70 border border-slate-800 rounded-xl overflow-hidden">
+            <summary class="flex items-center justify-between gap-3 p-4 cursor-pointer list-none hover:bg-slate-900/70 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="shrink-0 w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-mono font-bold ${badgeCls}">${i + 1}</span>
+                <div class="min-w-0">
+                  <p class="text-sm text-slate-200 truncate">${escapeHtml(shortStem)}</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(q.subject)}${q.difficulty ? ` &bull; ${escapeHtml(q.difficulty)}` : ''}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold border ${badgeCls}">${statusText}</span>
+                <svg class="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </div>
+            </summary>
+            <div class="px-4 pb-4 pt-2 border-t border-slate-800/80 space-y-3 text-sm">
+              <p class="text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(q.stem)}</p>
+              <div class="flex flex-wrap gap-2 text-xs font-mono">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Correct: ${q.correct}${correctOpt ? ` — ${escapeHtml(correctOpt.text)}` : ''}</span>
+                ${ans && !isCorrect ? `<span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30">Your Answer: ${ans}</span>` : ''}
+              </div>
+              <div class="rounded-lg bg-slate-900 border border-slate-800 p-3.5 text-xs leading-relaxed text-slate-300 whitespace-pre-line">
+                <strong class="text-cyan-400 uppercase tracking-wider text-[10px] block mb-1">Explanation</strong>
+                ${escapeHtml(q.explanation || 'No explanation provided in CSV.')}
+              </div>
+            </div>
+          </details>
+        `;
+      }).join('');
+    }
+
+    $('#btn-retry-incorrect').addEventListener('click', () => {
+      const missed = state.sessionQuestions.filter((q, i) => state.answers[i] !== q.correct);
+      if (!missed.length) return;
+      startSession(missed, state.mode);
+      showToast(`Retrying ${missed.length} missed question${missed.length === 1 ? '' : 's'}.`, 'info');
+    });
+
+    $('#btn-new-session-same').addEventListener('click', () => {
+      updateMatchingCount(false);
+      showView('view-setup');
+    });
+
+    $('#btn-upload-new-csv').addEventListener('click', () => {
+      fileInput.value = '';
+      showView('view-setup');
+      setTimeout(() => fileInput.click(), 120);
+    });
   </script>
 </body>
 </html>
