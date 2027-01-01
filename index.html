@@ -782,8 +782,26 @@
       return copy;
     }
 
+    // Shuffle answer options per session and re-map the correct letter
+    function shuffleQuestionOptions(question) {
+      const shuffled = shuffleArray(question.options);
+      let newCorrect = question.correct;
+      const newOptions = shuffled.map((opt, idx) => {
+        const newLetter = LETTERS[idx];
+        if (opt.letter === question.correct) {
+          newCorrect = newLetter;
+        }
+        return { letter: newLetter, text: opt.text };
+      });
+      return {
+        ...question,
+        options: newOptions,
+        correct: newCorrect,
+      };
+    }
+
     function startSession(questionsList, mode) {
-      state.sessionQuestions = questionsList;
+      state.sessionQuestions = questionsList.map((q) => shuffleQuestionOptions(q));
       state.mode = mode;
       state.examSubmitted = false;
       state.currentIndex = 0;
