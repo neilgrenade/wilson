@@ -34,7 +34,7 @@
 
 ## CSV Format Requirements
 
-Files should be **UTF-8 encoded** and follow standard **RFC-4180** CSV formatting (wrap fields containing commas or line breaks in double quotes `"..."`). Headers are **case-insensitive** and column order does not matter.
+Files should be **UTF-8 encoded** and follow standard **RFC-4180** CSV formatting (wrap fields containing commas or line breaks in double quotes `"..."`). Headers are **case-insensitive** and column order does not matter. Easiest to download the template and feed your questions and the template to your favourite AI model to format the questions for you.
 
 ### Required Columns
 | Column | Description |
