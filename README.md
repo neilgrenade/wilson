@@ -7,13 +7,10 @@
 ## Features
 
 - **100% Local & Private:** Runs entirely in your browser (`index.html`). No data leaves your machine.
-- **RFC-4180 CSV Parser:** Handles UTF-8 BOMs, case-insensitive headers, arbitrary column order, quoted commas, and multi-line stems/explanations.
 - **Built-in Sample QBank & Template:** Test immediately with a 6-vignette sample bank or download the starter `.csv` template in one click.
 - **Flexible Session Setup:**
   - Filter by **Subject/Category** and **Difficulty**.
-  - Choose exact **Question Count** with a slider.
-  - Toggle **Shuffle Questions**.
-  - **Automatic Answer-Option Shuffling:** Every session (including retries) randomly shuffles options `A`–`E` and re-maps the correct answer automatically.
+  - Choose exact **Question Count**
 - **Two Study Modes:**
   - **Tutor Mode:** Instant grading, live score tracking in the header, and immediate explanations/rationales.
   - **Exam Mode:** Simulates test conditions by tracking answered count only and revealing scores and rationales on submit.
@@ -23,8 +20,6 @@
 - **Results & Analytics:**
   - Overall accuracy percentage and correct/incorrect/unanswered summary.
   - **Subject Breakdown** accuracy bars.
-  - Expandable **Question Review** list (filterable by **Flagged**).
-  - One-click **Retry Incorrect Only** session launcher.
 
 ---
 
@@ -79,14 +74,6 @@ While inside a quiz session:
 | `F` | Flag / unflag the current question |
 | `Enter` | Advance to next question (or submit on the last question) |
 | Right-click option | Strike through / eliminate a distractor |
-
----
-
-## Tech Stack
-
-- **HTML5 & Vanilla JavaScript** (single self-contained file)
-- **Tailwind CSS** (CDN)
-- **Google Fonts:** Inter & JetBrains Mono
 
 ---
 
