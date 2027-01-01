@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WILSON — Local CSV USMLE Quiz Interface</title>
+  <title>WILSON — USMLE, MCCQE, NAC OSCE &amp; Royal College QBank</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -41,7 +41,6 @@
       text-decoration: line-through;
       opacity: 0.4;
     }
-    /* Custom styled range slider */
     input[type="range"].wilson-slider {
       -webkit-appearance: none;
       appearance: none;
@@ -81,7 +80,6 @@
   <!-- ==================== HEADER ==================== -->
   <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <!-- Brand / New Geometric Hexagonal Shield Emblem -->
       <div id="header-home-btn" class="flex items-center gap-3 cursor-pointer group select-none" title="Return to Upload & Setup">
         <div class="w-10 h-10 flex items-center justify-center shrink-0">
           <svg class="w-10 h-10 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="WILSON geometric emblem">
@@ -95,11 +93,8 @@
                 <stop offset="100%" stop-color="#059669" stop-opacity="0.16" />
               </linearGradient>
             </defs>
-            <!-- Outer hexagonal shield -->
             <path d="M20 2.5L35.2 11.2V28.8L20 37.5L4.8 28.8V11.2L20 2.5Z" fill="url(#wilsonHexFill)" stroke="url(#wilsonHexGrad)" stroke-width="1.8" stroke-linejoin="round" />
-            <!-- Inner subtle hex accent -->
             <path d="M20 6.5L31.7 13.2V26.8L20 33.5L8.3 26.8V13.2L20 6.5Z" stroke="url(#wilsonHexGrad)" stroke-opacity="0.28" stroke-width="1" stroke-linejoin="round" />
-            <!-- Abstract minimalist W / pulse brain-wave motif -->
             <path d="M10.5 18.5L14.2 25L18 14.5L21.8 26L25.5 16L29.5 19.5" stroke="url(#wilsonHexGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </div>
@@ -108,13 +103,11 @@
             <h1 class="text-base sm:text-lg font-extrabold tracking-[0.22em] bg-gradient-to-r from-cyan-300 to-emerald-300 bg-clip-text text-transparent leading-none">WILSON</h1>
             <span class="px-1.5 py-0.5 text-[9px] font-mono font-semibold uppercase tracking-widest rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 leading-none">Local QBank</span>
           </div>
-          <p class="text-[11px] text-slate-400 mt-1 leading-none">USMLE-Style CSV Runner</p>
+          <p class="text-[11px] text-slate-400 mt-1 leading-none">USMLE • MCCQE • NAC OSCE • Royal College</p>
         </div>
       </div>
 
-      <!-- Header Right: Live Score Tracker & Back Button -->
       <div class="flex items-center gap-2.5 sm:gap-3">
-        <!-- Live Score Pill (shown during active quiz) -->
         <div id="header-score-tracker" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700/80 text-xs font-mono shadow-inner">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span id="header-score-text" class="text-slate-100 font-semibold">Score: 0/0 (0%)</span>
@@ -130,15 +123,13 @@
     </div>
   </header>
 
-  <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
   <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
 
     <!-- ==================== VIEW 1: UPLOAD & SESSION SETUP ==================== -->
     <section id="view-setup" class="fade-in space-y-6">
-      <!-- Hero Action Strip -->
       <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
         <div class="space-y-1.5 max-w-2xl">
           <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Load a Local CSV Question Bank</h2>
@@ -162,74 +153,25 @@
         </div>
       </div>
 
-      <!-- Grid: Dropzone + Dedicated .CSV Requirements Box -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Drag & Drop Zone -->
-        <div class="lg:col-span-7">
-          <div id="dropzone" class="h-full flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-cyan-400/70 bg-slate-900/45 rounded-2xl p-8 sm:p-10 text-center cursor-pointer transition group">
-            <input id="csv-file-input" type="file" accept=".csv,text/csv" class="hidden" />
-            <div class="w-14 h-14 rounded-2xl bg-slate-800/90 group-hover:bg-cyan-500/15 border border-slate-700 group-hover:border-cyan-400/40 flex items-center justify-center mb-4 transition">
-              <svg class="w-7 h-7 text-slate-400 group-hover:text-cyan-400 transition" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
-              </svg>
-            </div>
-            <p class="text-base font-semibold text-slate-200">
-              Drag &amp; drop your <span class="text-cyan-400">.csv</span> question bank here
-            </p>
-            <p class="text-xs text-slate-400 mt-1">or <span class="text-emerald-400 underline underline-offset-4">click to browse</span> your computer</p>
-
-            <div id="loaded-bank-badge" class="hidden mt-5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-xs font-medium text-emerald-300">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span id="loaded-bank-text">0 questions loaded</span>
-            </div>
-          </div>
+      <div id="dropzone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-cyan-400/70 bg-slate-900/45 rounded-2xl p-10 text-center cursor-pointer transition group">
+        <input id="csv-file-input" type="file" accept=".csv,text/csv" class="hidden" />
+        <div class="w-14 h-14 rounded-2xl bg-slate-800/90 group-hover:bg-cyan-500/15 border border-slate-700 group-hover:border-cyan-400/40 flex items-center justify-center mb-4 transition">
+          <svg class="w-7 h-7 text-slate-400 group-hover:text-cyan-400 transition" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+          </svg>
         </div>
+        <p class="text-base font-semibold text-slate-200">
+          Drag &amp; drop your <span class="text-cyan-400">.csv</span> question bank here
+        </p>
+        <p class="text-xs text-slate-400 mt-1">or <span class="text-emerald-400 underline underline-offset-4">click to browse</span> your computer</p>
 
-        <!-- Dedicated .CSV Requirements Reference Box -->
-        <aside class="lg:col-span-5 bg-slate-900/75 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-            <div class="flex items-center gap-2">
-              <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-              </svg>
-              <h3 class="text-sm font-bold text-white tracking-wide">.CSV Requirements</h3>
-            </div>
-            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">RFC-4180</span>
-          </div>
-
-          <div class="space-y-2">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Required Columns</p>
-            <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
-              <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">stem</span>
-              <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">option_a</span>
-              <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">option_b</span>
-              <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">option_c</span>
-              <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">option_d</span>
-              <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">correct</span>
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-cyan-400">Optional Columns</p>
-            <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
-              <span class="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 border border-slate-700">option_e</span>
-              <span class="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 border border-slate-700">explanation</span>
-              <span class="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 border border-slate-700">subject</span>
-              <span class="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 border border-slate-700">difficulty</span>
-              <span class="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 border border-slate-700">source</span>
-            </div>
-          </div>
-
-          <ul class="text-xs text-slate-400 space-y-1.5 pt-2 border-t border-slate-800/80 list-disc pl-4">
-            <li>Headers are <strong class="text-slate-200">case-insensitive</strong> and column order doesn't matter.</li>
-            <li>Encode file as <strong class="text-slate-200">UTF-8</strong> (Excel/Sheets BOM handled automatically).</li>
-            <li>Wrap cells containing commas or line breaks in <strong class="text-slate-200">double quotes</strong> (<code class="text-slate-300">"..."</code>).</li>
-            <li><code class="text-slate-300">correct</code> should be a single letter (<code class="text-emerald-300">A</code>–<code class="text-emerald-300">E</code>).</li>
-          </ul>
-        </aside>
+        <div id="loaded-bank-badge" class="hidden mt-5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-xs font-medium text-emerald-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="loaded-bank-text">0 questions loaded</span>
+        </div>
       </div>
 
-      <!-- Session Setup Panel (Revealed after loading CSV / Sample) -->
+      <!-- Session Setup Panel -->
       <div id="setup-panel" class="hidden bg-slate-900/80 border border-slate-800 rounded-2xl p-6 sm:p-7 space-y-6 fade-in">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800 pb-4">
           <div>
@@ -242,7 +184,6 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-end">
-          <!-- Subject Filter -->
           <div class="space-y-1.5">
             <label for="filter-subject" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Subject / Category</label>
             <select id="filter-subject" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 px-3 py-2.5 text-sm text-slate-100 outline-none">
@@ -250,7 +191,6 @@
             </select>
           </div>
 
-          <!-- Difficulty Filter -->
           <div class="space-y-1.5">
             <label for="filter-difficulty" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Difficulty</label>
             <select id="filter-difficulty" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 px-3 py-2.5 text-sm text-slate-100 outline-none">
@@ -258,7 +198,6 @@
             </select>
           </div>
 
-          <!-- Interactive Range Slider for Question Count -->
           <div class="space-y-2 md:col-span-2 lg:col-span-1">
             <div class="flex items-center justify-between">
               <label for="filter-count-slider" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Question Count</label>
@@ -271,7 +210,6 @@
             </div>
           </div>
 
-          <!-- Shuffle Toggle -->
           <div class="space-y-1.5">
             <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Question Order</span>
             <label class="flex items-center justify-between w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 cursor-pointer hover:border-slate-600 transition">
@@ -281,7 +219,6 @@
           </div>
         </div>
 
-        <!-- Mode Toggle -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label class="mode-card flex items-start gap-3 p-4 rounded-xl border border-cyan-500/60 bg-cyan-500/10 cursor-pointer transition">
             <input type="radio" name="quiz-mode" value="tutor" checked class="mt-1 accent-cyan-400" />
@@ -299,7 +236,6 @@
           </label>
         </div>
 
-        <!-- Bottom Action Bar -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
           <p class="text-xs text-slate-500">
             Shortcuts:
@@ -320,7 +256,6 @@
 
     <!-- ==================== VIEW 2: QUIZ RUNNER ==================== -->
     <section id="view-quiz" class="hidden fade-in space-y-5">
-      <!-- Top Bar: Counter, Score Pill, Metadata, Flag -->
       <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
@@ -339,26 +274,36 @@
           </button>
         </div>
 
-        <!-- Progress bar -->
         <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
           <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
         </div>
 
-        <!-- Navigator Pills -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div id="quiz-pills" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5 text-[11px] font-medium">
+              <button id="nav-filter-all" type="button" class="px-2.5 py-1 rounded-md bg-cyan-500/20 text-cyan-200 transition">All</button>
+              <button id="nav-filter-flagged" type="button" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-amber-300 transition flex items-center gap-1">
+                <span>Flagged</span>
+                <span id="nav-flagged-count" class="px-1.5 py-0.2 rounded-full bg-amber-500/15 text-amber-300 font-mono text-[10px] border border-amber-500/30">0</span>
+              </button>
+            </div>
+            <button id="btn-next-flagged" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-[11px] font-semibold text-amber-300 disabled:opacity-35 disabled:cursor-not-allowed transition" disabled>
+              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M5 3v18a1 1 0 11-2 0V3a1 1 0 012 0zm2 1.5l12.5 4.2a1 1 0 010 1.9L7 14.8V4.5z" />
+              </svg>
+              Next Flagged
+            </button>
+          </div>
           <span class="text-[11px] text-slate-500">Right-click or press <span class="font-mono text-slate-300">&times;</span> to cross out distractors</span>
         </div>
+
+        <div id="quiz-pills" class="flex flex-wrap gap-1.5 pt-1"></div>
       </div>
 
-      <!-- Active Question Card -->
       <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
         <p id="quiz-stem" class="text-[15px] sm:text-base leading-relaxed text-slate-100 whitespace-pre-line"></p>
-
-        <!-- Answer Options -->
         <div id="quiz-options" class="space-y-2.5"></div>
 
-        <!-- Explanation Panel -->
         <div id="quiz-explanation-panel" class="hidden rounded-xl bg-slate-950/90 border border-slate-800 p-5 space-y-2 fade-in">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400">Explanation &amp; Rationale</h3>
@@ -367,7 +312,6 @@
           <p id="quiz-explanation-text" class="text-sm leading-relaxed text-slate-300 whitespace-pre-line"></p>
         </div>
 
-        <!-- Navigation Controls -->
         <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
           <button id="btn-prev" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition">
             &larr; Previous
@@ -387,7 +331,6 @@
 
     <!-- ==================== VIEW 3: RESULTS & BREAKDOWN ==================== -->
     <section id="view-results" class="hidden fade-in space-y-6">
-      <!-- Overall Score Card -->
       <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div class="space-y-1.5">
           <p class="text-xs font-mono uppercase tracking-widest text-emerald-400">Session Complete</p>
@@ -414,7 +357,6 @@
         </div>
       </div>
 
-      <!-- Subject-by-Subject Accuracy Breakdown -->
       <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-6 space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-base font-bold text-white">Subject Breakdown</h3>
@@ -423,16 +365,23 @@
         <div id="res-subject-bars" class="space-y-3.5"></div>
       </div>
 
-      <!-- Full Question Review List with Expandable Explanations -->
       <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-6 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-base font-bold text-white">Question Review</h3>
-          <span class="text-xs text-slate-400">Click any question to expand its full explanation</span>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-white">Question Review</h3>
+            <span class="text-xs text-slate-400">Click any question to expand its full explanation</span>
+          </div>
+          <div class="inline-flex items-center bg-slate-950 border border-slate-800 rounded-lg p-0.5 text-xs font-medium">
+            <button id="res-filter-all" type="button" class="px-3 py-1 rounded-md bg-cyan-500/20 text-cyan-200 transition">All</button>
+            <button id="res-filter-flagged" type="button" class="px-3 py-1 rounded-md text-slate-400 hover:text-amber-300 transition flex items-center gap-1.5">
+              <span>Flagged</span>
+              <span id="res-flagged-count" class="px-1.5 py-0.2 rounded-full bg-amber-500/15 text-amber-300 font-mono text-[10px] border border-amber-500/30">0</span>
+            </button>
+          </div>
         </div>
         <div id="res-review-list" class="space-y-2.5"></div>
       </div>
 
-      <!-- Results Action Buttons -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <button id="btn-upload-new-csv" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-medium text-slate-200 transition">
           Upload New CSV
@@ -450,39 +399,79 @@
 
   </main>
 
-  <script>
-    // =========================================================================
-    // Sample QBank CSV (6 Realistic USMLE-Style Clinical Vignettes)
-    // =========================================================================
-    const SAMPLE_CSV = `stem,option_a,option_b,option_c,option_d,option_e,correct,explanation,subject,difficulty,source
-"A 54-year-old man with a history of gout and hypertension presents for follow-up. His blood pressure is 148/92 mm Hg. Labs show serum creatinine 1.0 mg/dL, potassium 4.2 mEq/L, and uric acid 8.9 mg/dL. Which antihypertensive medication is most likely to precipitate an acute gout flare?","Lisinopril","Amlodipine","Hydrochlorothiazide","Losartan","Metoprolol",C,"Hydrochlorothiazide (a thiazide diuretic) competes with uric acid for secretion via the organic anion transporter (OAT) in the proximal tubule, raising serum uric acid and triggering acute gout flares. Losartan is uricosuric and is often preferred in patients with gout.",Pharmacology,Easy,"Sample QBank — Renal/CV"
-"A 62-year-old hospitalized man develops fever, hypotension, and purulent sputum 5 days after abdominal surgery. Blood cultures grow Gram-positive cocci in clusters that are catalase-positive and coagulase-positive. Susceptibility testing shows resistance to nafcillin and oxacillin. Which mechanism best explains this resistance?","Production of a serine beta-lactamase that hydrolyzes the beta-lactam ring","Substitution of D-Ala-D-Ala with D-Ala-D-Lac in cell wall precursors","Synthesis of an altered penicillin-binding protein (PBP2a) encoded by the mecA gene","Methylation of the 23S rRNA component of the 50S ribosomal subunit","Upregulation of multidrug efflux pumps",C,"Methicillin-resistant Staphylococcus aureus (MRSA) acquires the mecA gene, which encodes PBP2a—a transpeptidase with low affinity for nearly all beta-lactams except ceftaroline. Option B describes vancomycin resistance in VRE (vanA). Option D describes macrolide/clindamycin resistance (erm gene).",Microbiology,Medium,"Sample QBank — Infectious Disease"
-"A 67-year-old woman presents with 2 hours of substernal chest pressure radiating to the left jaw, diaphoresis, and nausea. ECG shows 3 mm ST-segment elevations in leads II, III, and aVF. Her blood pressure is 82/54 mm Hg and heart rate is 56/min. Jugular venous distension is present, and lung fields are clear to auscultation. Which medication should be avoided?","Aspirin","Unfractionated heparin","Clopidogrel","Nitroglycerin","Atorvastatin",D,"ST elevations in leads II, III, and aVF indicate an inferior myocardial infarction. Hypotension, JVD, and clear lungs suggest right ventricular (RV) infarction. Because the RV is preload-dependent, nitrates (nitroglycerin) cause venodilation, decrease preload, and can cause severe hypotension.",Cardiology,Medium,"Sample QBank — Acute Coronary"
-"A 28-year-old woman presents with fatigue, muscle cramps, and polyuria. Her blood pressure is 108/68 mm Hg. Labs reveal Na+ 138 mEq/L, K+ 2.8 mEq/L, Cl- 92 mEq/L, HCO3- 32 mEq/L, and markedly decreased urine calcium. Which nephron segment is most likely affected by her inherited channelopathy?","Proximal convoluted tubule","Thin descending loop of Henle","Thick ascending loop of Henle","Early distal convoluted tubule","Collecting duct principal cells",D,"Normotensive hypokalemic metabolic alkalosis with hypocalciuria is classic for Gitelman syndrome, an autosomal recessive defect in the Na+/Cl- cotransporter (NCC) in the early distal convoluted tubule. It mimics chronic thiazide use. (Bartter syndrome affects the thick ascending limb and causes hypercalciuria.)",Renal,Hard,"Sample QBank — Tubulopathies"
-"A 72-year-old man is brought to the emergency department with sudden-onset right-sided weakness and difficulty speaking. Examination shows right facial droop (sparing the forehead), right arm weakness greater than leg weakness, and nonfluent, effortful speech with intact comprehension. Which arterial territory is most likely occluded?","Left anterior cerebral artery","Left middle cerebral artery (superior division)","Left middle cerebral artery (inferior division)","Left posterior cerebral artery","Right middle cerebral artery",B,"Contralateral weakness affecting the face and arm more than the leg combined with expressive (Broca) aphasia (nonfluent speech, intact comprehension) localizes to the superior division of the left (dominant) middle cerebral artery.",Neurology,Easy,"Sample QBank — Stroke"
-"A 2-year-old boy is evaluated for progressive developmental delay, self-mutilation (lip and finger biting), choreoathetosis, and orange crystals in his diaper. Which enzyme is most likely deficient?","Adenosine deaminase (ADA)","Hypoxanthine-guanine phosphoribosyltransferase (HGPRT)","Xanthine oxidase","Glucose-6-phosphatase","Phenylalanine hydroxylase",B,"Lesch-Nyhan syndrome is an X-linked recessive deficiency of HGPRT, causing failure of the purine salvage pathway. Excess hypoxanthine and guanine are degraded into uric acid (orange 'sand' crystals in diapers), alongside self-mutilation and choreoathetosis.",Biochemistry,Easy,"Sample QBank — Metabolism"`;
+  <!-- ==================== PERSISTENT BOTTOM .CSV REQUIREMENTS BOX ==================== -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 pb-8 pt-2 mt-auto">
+    <aside class="bg-slate-900/75 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+          </svg>
+          <h3 class="text-sm font-bold text-white tracking-wide">.CSV Requirements</h3>
+        </div>
+        <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">RFC-4180</span>
+      </div>
 
-    // =========================================================================
-    // Application State
-    // =========================================================================
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Required Columns</p>
+          <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">stem</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">option_a</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">option_b</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">option_c</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">option_d</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-200 border border-emerald-500/30">correct</span>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-cyan-400">Optional Columns</p>
+          <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+            <span class="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 border border-slate-700">option_e</span>
+            <span class="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 border border-slate-700">explanation</span>
+            <span class="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 border border-slate-700">subject</span>
+            <span class="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 border border-slate-700">difficulty</span>
+            <span class="px-2 py-0.5 rounded-md bg-slate-950 text-slate-300 border border-slate-700">source</span>
+          </div>
+        </div>
+      </div>
+
+      <ul class="text-xs text-slate-400 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 pt-2 border-t border-slate-800/80 list-disc pl-4">
+        <li>Headers are <strong class="text-slate-200">case-insensitive</strong> and column order doesn't matter.</li>
+        <li>Encode file as <strong class="text-slate-200">UTF-8</strong> (Excel/Sheets BOM handled automatically).</li>
+        <li>Wrap cells containing commas or line breaks in <strong class="text-slate-200">double quotes</strong> (<code class="text-slate-300">"..."</code>).</li>
+        <li><code class="text-slate-300">correct</code> should be a single letter (<code class="text-emerald-300">A</code>–<code class="text-emerald-300">E</code>).</li>
+      </ul>
+    </aside>
+  </footer>
+
+  <script>
+    const SAMPLE_CSV = `stem,option_a,option_b,option_c,option_d,option_e,correct,explanation,subject,difficulty,source
+"A 54-year-old man with a history of gout and hypertension presents for follow-up. His blood pressure is 148/92 mm Hg. Labs show serum creatinine 1.0 mg/dL, potassium 4.2 mEq/L, and uric acid 8.9 mg/dL. Which antihypertensive medication is most likely to precipitate an acute gout flare?","Lisinopril","Amlodipine","Hydrochlorothiazide","Losartan","Metoprolol",C,"Hydrochlorothiazide (a thiazide diuretic) competes with uric acid for secretion via the organic anion transporter (OAT) in the proximal tubule, raising serum uric acid and triggering acute gout flares. Losartan is uricosuric and is often preferred in patients with gout. [Citation: StatPearls — Gout (NBK546606)]",Pharmacology,Easy,"StatPearls (NBK546606) — Gout"
+"A 62-year-old hospitalized man develops fever, hypotension, and purulent sputum 5 days after abdominal surgery. Blood cultures grow Gram-positive cocci in clusters that are catalase-positive and coagulase-positive. Susceptibility testing shows resistance to nafcillin and oxacillin. Which mechanism best explains this resistance?","Production of a serine beta-lactamase that hydrolyzes the beta-lactam ring","Substitution of D-Ala-D-Ala with D-Ala-D-Lac in cell wall precursors","Synthesis of an altered penicillin-binding protein (PBP2a) encoded by the mecA gene","Methylation of the 23S rRNA component of the 50S ribosomal subunit","Upregulation of multidrug efflux pumps",C,"Methicillin-resistant Staphylococcus aureus (MRSA) acquires the mecA gene, which encodes PBP2a—a transpeptidase with low affinity for nearly all beta-lactams except ceftaroline. [Citation: StatPearls — MRSA (NBK482221)]",Microbiology,Medium,"StatPearls (NBK482221) — MRSA"
+"A 67-year-old woman presents with 2 hours of substernal chest pressure radiating to the left jaw, diaphoresis, and nausea. ECG shows 3 mm ST-segment elevations in leads II, III, and aVF. Her blood pressure is 82/54 mm Hg and heart rate is 56/min. Jugular venous distension is present, and lung fields are clear to auscultation. Which medication should be avoided?","Aspirin","Unfractionated heparin","Clopidogrel","Nitroglycerin","Atorvastatin",D,"ST elevations in leads II, III, and aVF indicate an inferior myocardial infarction. Hypotension, JVD, and clear lungs suggest right ventricular (RV) infarction. Because the RV is preload-dependent, nitrates decrease preload and can cause severe hypotension. [Citation: StatPearls — RV Infarction (NBK535432)]",Cardiology,Medium,"StatPearls (NBK535432) — RV Infarction"
+"A 28-year-old woman presents with fatigue, muscle cramps, and polyuria. Her blood pressure is 108/68 mm Hg. Labs reveal Na+ 138 mEq/L, K+ 2.8 mEq/L, Cl- 92 mEq/L, HCO3- 32 mEq/L, and markedly decreased urine calcium. Which nephron segment is most likely affected by her inherited channelopathy?","Proximal convoluted tubule","Thin descending loop of Henle","Thick ascending loop of Henle","Early distal convoluted tubule","Collecting duct principal cells",D,"Normotensive hypokalemic metabolic alkalosis with hypocalciuria is classic for Gitelman syndrome, an autosomal recessive defect in the Na+/Cl- cotransporter (NCC) in the early distal convoluted tubule. [Citation: StatPearls — Gitelman Syndrome (NBK459304)]",Renal,Hard,"StatPearls (NBK459304) — Gitelman Syndrome"
+"A 72-year-old man is brought to the emergency department with sudden-onset right-sided weakness and difficulty speaking. Examination shows right facial droop (sparing the forehead), right arm weakness greater than leg weakness, and nonfluent, effortful speech with intact comprehension. Which arterial territory is most likely occluded?","Left anterior cerebral artery","Left middle cerebral artery (superior division)","Left middle cerebral artery (inferior division)","Left posterior cerebral artery","Right middle cerebral artery",B,"Contralateral weakness affecting the face and arm more than the leg combined with expressive (Broca) aphasia localizes to the superior division of the left (dominant) middle cerebral artery. [Citation: StatPearls — MCA Stroke (NBK556132)]",Neurology,Easy,"StatPearls (NBK556132) — MCA Stroke"
+"A 2-year-old boy is evaluated for progressive developmental delay, self-mutilation (lip and finger biting), choreoathetosis, and orange crystals in his diaper. Which enzyme is most likely deficient?","Adenosine deaminase (ADA)","Hypoxanthine-guanine phosphoribosyltransferase (HGPRT)","Xanthine oxidase","Glucose-6-phosphatase","Phenylalanine hydroxylase",B,"Lesch-Nyhan syndrome is an X-linked recessive deficiency of HGPRT, causing failure of the purine salvage pathway and uric acid accumulation. [Citation: StatPearls — Lesch-Nyhan Syndrome (NBK556079)]",Biochemistry,Easy,"StatPearls (NBK556079) — Lesch-Nyhan Syndrome"`;
+
     const state = {
       allQuestions: [],
       sessionQuestions: [],
-      mode: 'tutor',        // 'tutor' | 'exam'
+      mode: 'tutor',
       examSubmitted: false,
       currentIndex: 0,
-      answers: {},          // { sessionIdx: 'A'..'E' }
-      flagged: new Set(),   // Set<sessionIdx>
-      strikethroughs: {},   // { sessionIdx: Set<'A'..'E'> }
+      answers: {},
+      flagged: new Set(),
+      strikethroughs: {},
+      navFilter: 'all',
+      resultsFilter: 'all',
     };
 
     const $ = (sel) => document.querySelector(sel);
     const $$ = (sel) => document.querySelectorAll(sel);
     const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
-    // =========================================================================
-    // Toast Helper
-    // =========================================================================
     function showToast(msg, type = 'info') {
       const container = $('#toast-container');
       const styles = {
@@ -507,26 +496,21 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
     }
+
     function escapeAttr(str) {
       return escapeHtml(str).replace(/"/g, '&quot;');
     }
 
-    // =========================================================================
-    // RFC-4180 Compliant CSV Parser
-    // =========================================================================
     function parseCSV(text) {
       const rows = [];
       let row = [];
       let field = '';
       let inQuotes = false;
-
-      // Strip UTF-8 BOM if present
       if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
 
       for (let i = 0; i < text.length; i++) {
         const ch = text[i];
         const next = text[i + 1];
-
         if (inQuotes) {
           if (ch === '"' && next === '"') {
             field += '"';
@@ -558,12 +542,10 @@
           }
         }
       }
-
       if (field.length > 0 || row.length > 0) {
         row.push(field);
         rows.push(row);
       }
-
       return rows.filter((r) => r.some((cell) => cell.trim() !== ''));
     }
 
@@ -572,7 +554,6 @@
       if (rows.length < 2) {
         throw new Error('CSV must include a header row and at least one question row.');
       }
-
       const headers = rows[0].map((h) => h.trim().toLowerCase());
       const col = (name) => headers.indexOf(name);
 
@@ -631,17 +612,12 @@
       return questions;
     }
 
-    // =========================================================================
-    // View Switching & Live Header Score Tracker
-    // =========================================================================
     function showView(viewId) {
       ['view-setup', 'view-quiz', 'view-results'].forEach((id) => {
         document.getElementById(id).classList.toggle('hidden', id !== viewId);
       });
-
       const backBtn = $('#btn-back-to-setup');
       const headerScore = $('#header-score-tracker');
-
       if (viewId === 'view-setup') {
         backBtn.classList.add('hidden');
         backBtn.classList.remove('inline-flex');
@@ -691,28 +667,21 @@
     $('#header-home-btn').addEventListener('click', () => showView('view-setup'));
     $('#btn-back-to-setup').addEventListener('click', () => showView('view-setup'));
 
-    // =========================================================================
-    // Upload, Sample, Template & Session Setup
-    // =========================================================================
     function loadBankFromText(csvText, label) {
       try {
         const parsed = normalizeQuestionBank(csvText);
         state.allQuestions = parsed;
-
         const subjects = [...new Set(parsed.map((q) => q.subject))].sort();
         $('#filter-subject').innerHTML =
           `<option value="ALL">All Subjects (${subjects.length})</option>` +
           subjects.map((s) => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join('');
-
         const diffs = [...new Set(parsed.map((q) => q.difficulty).filter(Boolean))];
         $('#filter-difficulty').innerHTML =
           `<option value="ALL">All Difficulties</option>` +
           diffs.map((d) => `<option value="${escapeAttr(d)}">${escapeHtml(d)}</option>`).join('');
-
         $('#loaded-bank-text').textContent = `${parsed.length} question${parsed.length === 1 ? '' : 's'} loaded (${label})`;
         $('#loaded-bank-badge').classList.remove('hidden');
         $('#setup-panel').classList.remove('hidden');
-
         updateMatchingCount(true);
         showToast(`Loaded ${parsed.length} questions from ${label}`, 'success');
       } catch (err) {
@@ -733,7 +702,6 @@
     function updateMatchingCount(resetSlider = false) {
       const matches = getFilteredQuestions().length;
       $('#matching-count').textContent = matches;
-
       const slider = $('#filter-count-slider');
       slider.min = matches > 0 ? 1 : 0;
       slider.max = Math.max(1, matches);
@@ -751,7 +719,6 @@
       $('#slider-val-label').textContent = e.target.value;
     });
 
-    // Mode card styling
     $$('input[name="quiz-mode"]').forEach((radio) => {
       radio.addEventListener('change', () => {
         $$('.mode-card').forEach((card) => {
@@ -763,10 +730,8 @@
       });
     });
 
-    // Dropzone handlers
     const dropzone = $('#dropzone');
     const fileInput = $('#csv-file-input');
-
     dropzone.addEventListener('click', () => fileInput.click());
     dropzone.addEventListener('dragover', (e) => {
       e.preventDefault();
@@ -808,9 +773,6 @@
       showToast('Downloaded wilson_qbank_template.csv', 'success');
     });
 
-    // =========================================================================
-    // Start Quiz Session
-    // =========================================================================
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -828,6 +790,8 @@
       state.answers = {};
       state.flagged = new Set();
       state.strikethroughs = {};
+      state.navFilter = 'all';
+      state.resultsFilter = 'all';
       renderQuiz();
       showView('view-quiz');
     }
@@ -841,9 +805,6 @@
       startSession(pool.slice(0, count), mode);
     });
 
-    // =========================================================================
-    // Quiz Runner Rendering
-    // =========================================================================
     function renderQuiz() {
       const total = state.sessionQuestions.length;
       if (!total) return;
@@ -876,7 +837,6 @@
 
       updateScoreDisplays();
 
-      // Flag button state
       const flagBtn = $('#btn-flag-question');
       if (isFlagged) {
         flagBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition bg-amber-500/15 border-amber-500/50 text-amber-300';
@@ -886,30 +846,48 @@
         $('#flag-btn-label').textContent = 'Flag';
       }
 
-      // Progress bar
       const { answered } = computeScores();
       $('#quiz-progress-bar').style.width = `${Math.round((answered / total) * 100)}%`;
 
-      // Navigator Pills
-      $('#quiz-pills').innerHTML = state.sessionQuestions.map((item, i) => {
-        const ans = state.answers[i];
-        const flagged = state.flagged.has(i);
-        const current = i === idx;
-        let cls = 'bg-slate-800/90 border-slate-700 text-slate-300 hover:border-slate-500';
-        if (ans) {
-          if (state.mode === 'tutor' || state.examSubmitted) {
-            cls = ans === item.correct
-              ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
-              : 'bg-rose-500/20 border-rose-500/50 text-rose-300';
-          } else {
-            cls = 'bg-cyan-500/20 border-cyan-500/50 text-cyan-200';
+      const flaggedCount = state.flagged.size;
+      $('#nav-flagged-count').textContent = flaggedCount;
+      $('#btn-next-flagged').disabled = flaggedCount === 0;
+
+      if (state.navFilter === 'flagged') {
+        $('#nav-filter-flagged').className = 'px-2.5 py-1 rounded-md bg-amber-500/20 text-amber-200 transition flex items-center gap-1';
+        $('#nav-filter-all').className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 transition';
+      } else {
+        $('#nav-filter-all').className = 'px-2.5 py-1 rounded-md bg-cyan-500/20 text-cyan-200 transition';
+        $('#nav-filter-flagged').className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-amber-300 transition flex items-center gap-1';
+      }
+
+      const visibleEntries = state.sessionQuestions
+        .map((item, i) => ({ item, i }))
+        .filter(({ i }) => state.navFilter === 'all' || state.flagged.has(i));
+
+      if (!visibleEntries.length && state.navFilter === 'flagged') {
+        $('#quiz-pills').innerHTML = `<span class="text-xs text-slate-500 italic py-1">No flagged questions yet. Press <kbd class="px-1 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-slate-300">F</kbd> or click Flag above.</span>`;
+      } else {
+        $('#quiz-pills').innerHTML = visibleEntries.map(({ item, i }) => {
+          const ans = state.answers[i];
+          const flagged = state.flagged.has(i);
+          const current = i === idx;
+          let cls = 'bg-slate-800/90 border-slate-700 text-slate-300 hover:border-slate-500';
+          if (ans) {
+            if (state.mode === 'tutor' || state.examSubmitted) {
+              cls = ans === item.correct
+                ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                : 'bg-rose-500/20 border-rose-500/50 text-rose-300';
+            } else {
+              cls = 'bg-cyan-500/20 border-cyan-500/50 text-cyan-200';
+            }
           }
-        }
-        return `<button type="button" class="nav-pill relative w-8 h-8 rounded-lg border text-xs font-mono font-semibold transition ${cls} ${current ? 'ring-2 ring-cyan-400' : ''}" data-idx="${i}">
-          ${i + 1}
-          ${flagged ? '<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-slate-950"></span>' : ''}
-        </button>`;
-      }).join('');
+          if (flagged && !ans) {
+            cls = 'bg-amber-500/15 border-amber-400/70 text-amber-200 hover:border-amber-300';
+          }
+          return `<button type="button" class="nav-pill relative w-8 h-8 rounded-lg border text-xs font-mono font-semibold transition ${cls} ${flagged ? 'border-amber-400/80' : ''} ${current ? 'ring-2 ring-cyan-400' : ''}" data-idx="${i}" title="${flagged ? 'Flagged question ' + (i + 1) : 'Question ' + (i + 1)}">${i + 1}${flagged ? '<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-slate-950 shadow"></span>' : ''}</button>`;
+        }).join('');
+      }
 
       $$('.nav-pill').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -918,10 +896,8 @@
         });
       });
 
-      // Stem
       $('#quiz-stem').textContent = q.stem;
 
-      // Options
       $('#quiz-options').innerHTML = q.options.map((opt) => {
         const isSelected = userAnswer === opt.letter;
         const isCorrect = opt.letter === q.correct;
@@ -973,7 +949,6 @@
         });
       });
 
-      // Explanation panel
       const expPanel = $('#quiz-explanation-panel');
       if (showFeedback) {
         expPanel.classList.remove('hidden');
@@ -1022,6 +997,17 @@
       renderQuiz();
     }
 
+    function jumpToNextFlagged() {
+      const flaggedIndices = [...state.flagged].sort((a, b) => a - b);
+      if (!flaggedIndices.length) {
+        showToast('No flagged questions to jump to.', 'info');
+        return;
+      }
+      const next = flaggedIndices.find((i) => i > state.currentIndex);
+      state.currentIndex = next !== undefined ? next : flaggedIndices[0];
+      renderQuiz();
+    }
+
     function submitQuiz() {
       state.examSubmitted = true;
       renderResults();
@@ -1029,6 +1015,15 @@
     }
 
     $('#btn-flag-question').addEventListener('click', toggleFlag);
+    $('#btn-next-flagged').addEventListener('click', jumpToNextFlagged);
+    $('#nav-filter-all').addEventListener('click', () => {
+      state.navFilter = 'all';
+      renderQuiz();
+    });
+    $('#nav-filter-flagged').addEventListener('click', () => {
+      state.navFilter = 'flagged';
+      renderQuiz();
+    });
     $('#btn-prev').addEventListener('click', () => {
       if (state.currentIndex > 0) {
         state.currentIndex--;
@@ -1043,7 +1038,6 @@
     });
     $('#btn-submit-quiz').addEventListener('click', submitQuiz);
 
-    // Keyboard Shortcuts: A-E select, Left/Right navigate, F flag, Enter next/submit
     document.addEventListener('keydown', (e) => {
       if ($('#view-quiz').classList.contains('hidden')) return;
       const tag = (e.target.tagName || '').toLowerCase();
@@ -1075,9 +1069,6 @@
       }
     });
 
-    // =========================================================================
-    // Results & Breakdown Rendering
-    // =========================================================================
     function renderResults() {
       const { total, correct, incorrect, unanswered } = computeScores();
       const pct = total ? Math.round((correct / total) * 100) : 0;
@@ -1092,7 +1083,6 @@
       $('#res-missed-count').textContent = missedCount;
       $('#btn-retry-incorrect').disabled = missedCount === 0;
 
-      // Subject accuracy bars
       const bySubject = {};
       state.sessionQuestions.forEach((q, i) => {
         const subj = q.subject || 'General';
@@ -1123,51 +1113,79 @@
           `;
         }).join('');
 
-      // Full expandable question review list
-      $('#res-review-list').innerHTML = state.sessionQuestions.map((q, i) => {
-        const ans = state.answers[i];
-        const isCorrect = ans === q.correct;
-        const badgeCls = !ans
-          ? 'bg-slate-800 text-slate-300 border-slate-700'
-          : isCorrect
-          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
-          : 'bg-rose-500/15 text-rose-300 border-rose-500/35';
-        const statusText = !ans ? 'Skipped' : isCorrect ? 'Correct' : `Wrong (${ans})`;
-        const correctOpt = q.options.find((o) => o.letter === q.correct);
-        const shortStem = q.stem.length > 140 ? q.stem.slice(0, 140) + '…' : q.stem;
+      const flaggedCount = state.flagged.size;
+      $('#res-flagged-count').textContent = flaggedCount;
+      if (state.resultsFilter === 'flagged') {
+        $('#res-filter-flagged').className = 'px-3 py-1 rounded-md bg-amber-500/20 text-amber-200 transition flex items-center gap-1.5';
+        $('#res-filter-all').className = 'px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition';
+      } else {
+        $('#res-filter-all').className = 'px-3 py-1 rounded-md bg-cyan-500/20 text-cyan-200 transition';
+        $('#res-filter-flagged').className = 'px-3 py-1 rounded-md text-slate-400 hover:text-amber-300 transition flex items-center gap-1.5';
+      }
 
-        return `
-          <details class="group bg-slate-950/70 border border-slate-800 rounded-xl overflow-hidden">
-            <summary class="flex items-center justify-between gap-3 p-4 cursor-pointer list-none hover:bg-slate-900/70 transition">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="shrink-0 w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-mono font-bold ${badgeCls}">${i + 1}</span>
-                <div class="min-w-0">
-                  <p class="text-sm text-slate-200 truncate">${escapeHtml(shortStem)}</p>
-                  <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(q.subject)}${q.difficulty ? ` &bull; ${escapeHtml(q.difficulty)}` : ''}</p>
+      const reviewEntries = state.sessionQuestions
+        .map((q, i) => ({ q, i }))
+        .filter(({ i }) => state.resultsFilter === 'all' || state.flagged.has(i));
+
+      if (!reviewEntries.length) {
+        $('#res-review-list').innerHTML = `<p class="text-sm text-slate-500 italic py-4 text-center">No flagged questions in this session.</p>`;
+      } else {
+        $('#res-review-list').innerHTML = reviewEntries.map(({ q, i }) => {
+          const ans = state.answers[i];
+          const isCorrect = ans === q.correct;
+          const isFlagged = state.flagged.has(i);
+          const badgeCls = !ans
+            ? 'bg-slate-800 text-slate-300 border-slate-700'
+            : isCorrect
+            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+            : 'bg-rose-500/15 text-rose-300 border-rose-500/35';
+          const statusText = !ans ? 'Skipped' : isCorrect ? 'Correct' : `Wrong (${ans})`;
+          const correctOpt = q.options.find((o) => o.letter === q.correct);
+          const shortStem = q.stem.length > 140 ? q.stem.slice(0, 140) + '…' : q.stem;
+
+          return `
+            <details class="group bg-slate-950/70 border ${isFlagged ? 'border-amber-500/40' : 'border-slate-800'} rounded-xl overflow-hidden">
+              <summary class="flex items-center justify-between gap-3 p-4 cursor-pointer list-none hover:bg-slate-900/70 transition">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="shrink-0 w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-mono font-bold ${badgeCls}">${i + 1}</span>
+                  <div class="min-w-0">
+                    <p class="text-sm text-slate-200 truncate">${escapeHtml(shortStem)}</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(q.subject)}${q.difficulty ? ` &bull; ${escapeHtml(q.difficulty)}` : ''}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  ${isFlagged ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold border bg-amber-500/15 text-amber-300 border-amber-500/40">Flagged</span>` : ''}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold border ${badgeCls}">${statusText}</span>
+                  <svg class="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                  </svg>
+                </div>
+              </summary>
+              <div class="px-4 pb-4 pt-2 border-t border-slate-800/80 space-y-3 text-sm">
+                <p class="text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(q.stem)}</p>
+                <div class="flex flex-wrap gap-2 text-xs font-mono">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Correct: ${q.correct}${correctOpt ? ` — ${escapeHtml(correctOpt.text)}` : ''}</span>
+                  ${ans && !isCorrect ? `<span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30">Your Answer: ${ans}</span>` : ''}
+                </div>
+                <div class="rounded-lg bg-slate-900 border border-slate-800 p-3.5 text-xs leading-relaxed text-slate-300 whitespace-pre-line">
+                  <strong class="text-cyan-400 uppercase tracking-wider text-[10px] block mb-1">Explanation</strong>
+                  ${escapeHtml(q.explanation || 'No explanation provided in CSV.')}
                 </div>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold border ${badgeCls}">${statusText}</span>
-                <svg class="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                </svg>
-              </div>
-            </summary>
-            <div class="px-4 pb-4 pt-2 border-t border-slate-800/80 space-y-3 text-sm">
-              <p class="text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(q.stem)}</p>
-              <div class="flex flex-wrap gap-2 text-xs font-mono">
-                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Correct: ${q.correct}${correctOpt ? ` — ${escapeHtml(correctOpt.text)}` : ''}</span>
-                ${ans && !isCorrect ? `<span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30">Your Answer: ${ans}</span>` : ''}
-              </div>
-              <div class="rounded-lg bg-slate-900 border border-slate-800 p-3.5 text-xs leading-relaxed text-slate-300 whitespace-pre-line">
-                <strong class="text-cyan-400 uppercase tracking-wider text-[10px] block mb-1">Explanation</strong>
-                ${escapeHtml(q.explanation || 'No explanation provided in CSV.')}
-              </div>
-            </div>
-          </details>
-        `;
-      }).join('');
+            </details>
+          `;
+        }).join('');
+      }
     }
+
+    $('#res-filter-all').addEventListener('click', () => {
+      state.resultsFilter = 'all';
+      renderResults();
+    });
+    $('#res-filter-flagged').addEventListener('click', () => {
+      state.resultsFilter = 'flagged';
+      renderResults();
+    });
 
     $('#btn-retry-incorrect').addEventListener('click', () => {
       const missed = state.sessionQuestions.filter((q, i) => state.answers[i] !== q.correct);
